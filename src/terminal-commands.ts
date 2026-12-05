@@ -193,6 +193,20 @@ export const commands: TermCommand[] = [
     },
   },
   {
+    name: 'nslookup',
+    description: 'nslookup <host> — descobre o IP de um nome (DNS)',
+    run: (args) => {
+      const host = args[0] ?? 'coolab.org'
+      return [
+        `Server:  10.13.0.1`,
+        `Address: 10.13.0.1#53`,
+        ``,
+        L(`Name:    ${host}`, 'cyan'),
+        L(`Address: 123.45.67.89`, 'green'),
+      ]
+    },
+  },
+  {
     name: 'route',
     description: 'route -n — tabela de rotas (formato clássico)',
     run: (args) => {
