@@ -3,7 +3,7 @@ import { execute, helpLines, type TermColor, type TermLine } from '../terminal-c
 
 const PROMPT = 'root@libremesh:~#'
 
-const CHIPS = ['help', 'ip link', 'batctl n', 'cat /etc/config/lime-community', 'voucher list', 'lime-config']
+const CHIPS = ['help', 'ip link', 'ip route', 'batctl n', 'batctl o', 'wifi status', 'cat /etc/config/lime-community', 'voucher list', 'logread', 'lime-config']
 
 const DEMO = ['hostname', 'ip link', 'batctl n', 'voucher list']
 

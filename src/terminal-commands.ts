@@ -40,8 +40,15 @@ export const commands: TermCommand[] = [
   },
   {
     name: 'ip',
-    description: 'ip link / ip addr — lista interfaces e endereços',
+    description: 'ip link / addr / route — interfaces, endereços e rotas',
     run: (args) => {
+      if (args[0] === 'route' || args[0] === 'r') {
+        return [
+          L(`default via 10.13.0.1 dev br-lan proto babel onlink`, 'cyan'),
+          L(`10.13.0.0/24 dev br-lan proto static scope link src 10.13.0.1`, 'green'),
+          `10.42.0.0/16 via ca:fe:00:aa:bb:cc dev bat0 proto babel`,
+        ]
+      }
       if (args[0] === 'addr' || args[0] === 'a') {
         return [
           L(`7: br-lan: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP`),
@@ -84,7 +91,7 @@ export const commands: TermCommand[] = [
   },
   {
     name: 'batctl',
-    description: 'batctl n — vizinhos batman-adv',
+    description: 'batctl n / o — vizinhos e origens batman-adv',
     run: (args) => {
       if (args[0] === 'n') {
         return [
@@ -95,7 +102,16 @@ export const commands: TermCommand[] = [
           `   ca:fe:00:11:aa:99    3.010s`,
         ]
       }
-      return [`uso: batctl n`]
+      if (args[0] === 'o') {
+        return [
+          L(`[B.A.T.M.A.N. adv 2024.2, MainIF/MAC: wlan0-mesh/ca:fe:00:11:22:34 (bat0)]`, 'cyan'),
+          `   Originator            last-seen ( throughput) Nexthop            [outgoingIF]`,
+          L(` * ca:fe:00:aa:bb:cc    0.180s ( 144.4) ca:fe:00:aa:bb:cc [ wlan0-mesh]`, 'green'),
+          `   ca:fe:00:dd:ee:ff    1.230s (  65.0) ca:fe:00:aa:bb:cc [ wlan0-mesh]`,
+          `   ca:fe:00:11:aa:99    3.010s (  36.0) ca:fe:00:dd:ee:ff [ wlan0-mesh]`,
+        ]
+      }
+      return [`uso: batctl n  |  batctl o`]
     },
   },
   {
@@ -161,17 +177,82 @@ export const commands: TermCommand[] = [
     },
   },
   {
-    name: 'ubus',
-    description: 'ubus call lime-utils get_node_status — estado do nó',
+    name: 'uptime',
+    description: 'há quanto tempo o nó está ligado',
+    run: () => [` 12:34:56 up 1 day,  0:12,  load average: 0.05, 0.10, 0.09`],
+  },
+  {
+    name: 'logread',
+    description: 'mostra o log do sistema',
     run: () => [
-      `{`,
-      L(`  "hostname": "${HOSTNAME}",`, 'green'),
-      `  "community": "RedeLivre",`,
-      `  "neighbors": 3,`,
-      `  "gateway": "10.13.0.1",`,
-      `  "uptime": 86400`,
-      `}`,
+      L(`Wed Sep  8 12:00:00 2024 daemon.notice netifd: Network device 'wlan0' link is up`, 'dim'),
+      L(`Wed Sep  8 12:00:01 2024 daemon.notice netifd: Interface 'wlan0-mesh' is now up`, 'dim'),
+      L(`Wed Sep  8 12:00:02 2024 daemon.info lime-config: configuration applied`, 'dim'),
+      L(`Wed Sep  8 12:00:03 2024 daemon.notice pirania: captive-portal started`, 'dim'),
+      L(`Wed Sep  8 12:00:05 2024 daemon.info batman-adv: bat0: IGMP/MLD reporting enabled`, 'dim'),
+      L(`Wed Sep  8 12:00:07 2024 daemon.notice dnsmasq: started, version 2.90 cachesize 150`, 'dim'),
     ],
+  },
+  {
+    name: 'wifi',
+    description: 'wifi status — estado dos rádios',
+    run: (args) => {
+      if (args[0] === 'status') {
+        return [
+          `{`,
+          `  "radio0": {`,
+          L(`    "up": true,`, 'green'),
+          `    "channel": 11,`,
+          `    "band": "2g",`,
+          `    "htmode": "HT20"`,
+          `  },`,
+          `  "wlan0": {`,
+          L(`    "up": true,`, 'green'),
+          `    "mode": "ap",`,
+          L(`    "ssid": "RedeLivre"`, 'green'),
+          `  },`,
+          `  "wlan0-mesh": {`,
+          L(`    "up": true,`, 'green'),
+          `    "mode": "mesh"`,
+          `  }`,
+          `}`,
+        ]
+      }
+      return [`uso: wifi status`]
+    },
+  },
+  {
+    name: 'ubus',
+    description: 'ubus call … — consulta o barramento do sistema',
+    run: (args) => {
+      if (args[0] === 'call' && args[1] === 'network.interface') {
+        return [
+          `{`,
+          `  "interface": [`,
+          `    {`,
+          L(`      "interface": "br-lan",`, 'green'),
+          `      "up": true,`,
+          `      "ipv4-address": [ { "address": "10.13.0.1", "mask": 24 } ],`,
+          `      "uptime": 86400`,
+          `    },`,
+          `    {`,
+          L(`      "interface": "bat0",`, 'cyan'),
+          `      "up": true`,
+          `    }`,
+          `  ]`,
+          `}`,
+        ]
+      }
+      return [
+        `{`,
+        L(`  "hostname": "${HOSTNAME}",`, 'green'),
+        `  "community": "RedeLivre",`,
+        `  "neighbors": 3,`,
+        `  "gateway": "10.13.0.1",`,
+        `  "uptime": 86400`,
+        `}`,
+      ]
+    },
   },
 ]
 
