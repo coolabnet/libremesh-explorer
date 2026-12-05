@@ -1,12 +1,20 @@
+import { useState } from 'react'
 import type { Lesson } from '../lessons/types'
+
+type Section = 'libremesh' | 'fundamentos'
 
 export default function Home({
   lessons,
+  fundamentos,
   onOpen,
 }: {
   lessons: Lesson[]
+  fundamentos: Lesson[]
   onOpen: (id: string) => void
 }) {
+  const [section, setSection] = useState<Section>('libremesh')
+  const list = section === 'libremesh' ? lessons : fundamentos
+
   return (
     <div className="home">
       <header className="hero">
@@ -36,8 +44,34 @@ export default function Home({
         </div>
       </header>
 
+      <div className="section-tabs" role="tablist">
+        <button
+          role="tab"
+          aria-selected={section === 'libremesh'}
+          className={section === 'libremesh' ? 'stab active' : 'stab'}
+          onClick={() => setSection('libremesh')}
+        >
+          LibreMesh
+        </button>
+        <button
+          role="tab"
+          aria-selected={section === 'fundamentos'}
+          className={section === 'fundamentos' ? 'stab active' : 'stab'}
+          onClick={() => setSection('fundamentos')}
+        >
+          Fundamentos de Redes <span className="tab-hint">· para iniciantes</span>
+        </button>
+      </div>
+
+      {section === 'fundamentos' && (
+        <p className="section-note">
+          Nunca estudou redes? Comece por aqui — lições do zero, com animações e comandos para
+          experimentar no terminal.
+        </p>
+      )}
+
       <section className="lessons">
-        {lessons.map((lesson) => (
+        {list.map((lesson) => (
           <article
             key={lesson.id}
             className={lesson.available ? 'card' : 'card card-disabled'}

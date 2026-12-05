@@ -139,6 +139,15 @@ function NodeGlyph({ kind }: { kind: NodeKind }) {
           <line x1={-12} y1={8} x2={12} y2={8} />
         </g>
       )
+    case 'computer':
+      return (
+        <g {...common}>
+          <rect x={-11} y={-10} width={22} height={15} rx={2} />
+          <line x1={-6} y1={5} x2={6} y2={5} />
+          <line x1={0} y1={5} x2={0} y2={9} />
+          <line x1={-8} y1={9} x2={8} y2={9} />
+        </g>
+      )
     case 'server':
       return (
         <g {...common}>

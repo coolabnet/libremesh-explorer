@@ -10,6 +10,83 @@ export interface GlossaryGroup {
 
 export const glossary: GlossaryGroup[] = [
   {
+    category: 'Redes (básico)',
+    terms: [
+      {
+        term: 'Rede de computadores',
+        definition: 'Dois ou mais aparelhos trocando informação entre si, com ou sem fio.',
+      },
+      {
+        term: 'Cliente',
+        definition: 'O aparelho que pede algo na rede (ex.: o seu celular pedindo uma página).',
+      },
+      {
+        term: 'Servidor',
+        definition: 'O aparelho que responde aos pedidos (ex.: onde o site está guardado).',
+      },
+      {
+        term: 'Ponto a ponto (P2P)',
+        definition: 'Aparelhos que se comunicam diretamente, sem um servidor central no meio.',
+      },
+      {
+        term: 'LAN',
+        definition: 'Rede local, pequena (a rede da sua casa ou escola).',
+      },
+      {
+        term: 'WAN',
+        definition: 'Rede de longa distância, que liga redes menores (a Internet é a maior WAN).',
+      },
+      {
+        term: 'Internet',
+        definition: 'A rede mundial de computadores — na prática, uma rede de redes.',
+      },
+      {
+        term: 'Pacote',
+        definition: 'Um pedacinho dos seus dados que viaja sozinho pela rede, com endereço de origem e destino.',
+      },
+      {
+        term: 'Roteador',
+        definition: 'Equipamento que encaminha pacotes entre redes, escolhendo o melhor caminho.',
+      },
+      {
+        term: 'Switch',
+        definition: 'Equipamento que distribui a rede com fio dentro de um lugar (liga os cabos).',
+      },
+      {
+        term: 'Modem',
+        definition: 'Equipamento que converte o sinal do provedor (fibra, cabo, telefone) em rede.',
+      },
+      {
+        term: 'Ponto de acesso (AP)',
+        definition: 'O aparelho (ou função) que cria a rede Wi-Fi para os clientes se conectarem.',
+      },
+      {
+        term: 'Modelo OSI',
+        definition: 'Um modelo em 7 camadas que organiza como a comunicação acontece, do cabo ao aplicativo.',
+      },
+      {
+        term: 'TCP/IP',
+        definition: 'O conjunto de protocolos que a internet usa de verdade, organizado em camadas.',
+      },
+      {
+        term: 'HTTP',
+        definition: 'O protocolo da web: o que o navegador usa para pedir páginas.',
+      },
+      {
+        term: 'DNS',
+        definition: 'O serviço que traduz nomes (ex.: coolab.org) em endereços IP.',
+      },
+      {
+        term: 'Wi-Fi (802.11)',
+        definition: 'O padrão das redes sem fio que ligam celulares e computadores.',
+      },
+      {
+        term: 'Canal / frequência',
+        definition: 'A “faixa” do espectro em que o Wi-Fi transmite (2,4 GHz ou 5 GHz).',
+      },
+    ],
+  },
+  {
     category: 'Fundamentos',
     terms: [
       {

@@ -3,7 +3,7 @@ import Glossary from './components/Glossary'
 import Home from './components/Home'
 import LessonShell from './components/LessonShell'
 import Terminal from './components/Terminal'
-import { getLesson, lessons } from './lessons/registry'
+import { fundamentos, getLesson, lessons } from './lessons/registry'
 
 type View =
   | { name: 'home' }
@@ -35,12 +35,12 @@ export default function App() {
 
   if (view.name === 'lesson') {
     const lesson = getLesson(view.id)
-    if (!lesson) return <Home lessons={lessons} onOpen={(id) => go(`#/licao/${id}`)} />
+    if (!lesson) return <Home lessons={lessons} fundamentos={fundamentos} onOpen={(id) => go(`#/licao/${id}`)} />
     return <LessonShell lesson={lesson} initialStep={view.step} onExit={() => go('#/')} />
   }
 
   if (view.name === 'glossary') return <Glossary onBack={() => go('#/')} />
   if (view.name === 'terminal') return <Terminal onBack={() => go('#/')} />
 
-  return <Home lessons={lessons} onOpen={(id) => go(`#/licao/${id}`)} />
+  return <Home lessons={lessons} fundamentos={fundamentos} onOpen={(id) => go(`#/licao/${id}`)} />
 }
