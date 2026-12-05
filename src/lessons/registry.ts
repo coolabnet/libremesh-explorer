@@ -2,31 +2,15 @@ import type { Lesson } from './types'
 import { autoconfiguracao } from './autoconfiguracao'
 import { clientToInternet } from './client-to-internet'
 import { networkInterfaces } from './network-interfaces'
+import { pirania } from './pirania'
 import { whyLibreMesh } from './why-libremesh'
-
-// Lições futuras ficam aqui, já listadas na home com "Em breve".
-const upcoming = (order: number, id: string, title: string, blurb: string): Lesson => ({
-  id,
-  order,
-  title,
-  subtitle: 'Em breve',
-  blurb,
-  badge: 'Em breve',
-  available: false,
-  steps: [],
-})
 
 export const lessons: Lesson[] = [
   whyLibreMesh,
   clientToInternet,
   autoconfiguracao,
+  pirania,
   networkInterfaces,
-  upcoming(
-    3,
-    'pirania',
-    'Pirania: portal cativo e vouchers',
-    'Como o LibreMesh controla o acesso à rede comunitária por meio de vouchers.',
-  ),
 ]
 
 export function getLesson(id: string): Lesson | undefined {
