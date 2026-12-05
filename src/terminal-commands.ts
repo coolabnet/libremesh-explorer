@@ -91,7 +91,7 @@ export const commands: TermCommand[] = [
   },
   {
     name: 'batctl',
-    description: 'batctl n / o — vizinhos e origens batman-adv',
+    description: 'batctl n / o / gw — vizinhos, origens e gateway',
     run: (args) => {
       if (args[0] === 'n') {
         return [
@@ -111,7 +111,14 @@ export const commands: TermCommand[] = [
           `   ca:fe:00:11:aa:99    3.010s (  36.0) ca:fe:00:dd:ee:ff [ wlan0-mesh]`,
         ]
       }
-      return [`uso: batctl n  |  batctl o`]
+      if (args[0] === 'gw') {
+        return [
+          L(`[B.A.T.M.A.N. adv 2024.2, MainIF/MAC: wlan0-mesh/ca:fe:00:11:22:34 (bat0)]`, 'cyan'),
+          L(`   Gateway            ( throughput) Nexthop            [outgoingIF]`, 'yellow'),
+          L(`=> ca:fe:00:aa:bb:cc ( 144.4) ca:fe:00:aa:bb:cc [ wlan0-mesh]`, 'green'),
+        ]
+      }
+      return [`uso: batctl n  |  batctl o  |  batctl gw`]
     },
   },
   {
@@ -143,7 +150,7 @@ export const commands: TermCommand[] = [
   },
   {
     name: 'voucher',
-    description: 'voucher list / voucher add <nome> — vouchers do Pirania',
+    description: 'voucher list / add / activate — vouchers do Pirania',
     run: (args) => {
       if (args[0] === 'add') {
         const name = args[1] ?? 'visitante'
@@ -152,6 +159,15 @@ export const commands: TermCommand[] = [
           L(`Voucher criado: ${code}`, 'green'),
           `  nome: ${name}`,
           `  duração: 60 minutos (começa na ativação)`,
+        ]
+      }
+      if (args[0] === 'activate') {
+        const code = args[1] ?? genCode()
+        const mac = args[2] ?? '00:11:22:33:44:55'
+        return [
+          L(`Voucher ${code} ativado!`, 'green'),
+          `  MAC autorizado: ${mac}`,
+          `  acesso liberado por 60 minutos`,
         ]
       }
       return [
@@ -175,6 +191,31 @@ export const commands: TermCommand[] = [
         L(`3 packets transmitted, 3 packets received, 0% packet loss`, 'green'),
       ]
     },
+  },
+  {
+    name: 'route',
+    description: 'route -n — tabela de rotas (formato clássico)',
+    run: (args) => {
+      if (args[0] === '-n') {
+        return [
+          L(`Kernel IP routing table`, 'yellow'),
+          `Destination     Gateway         Genmask         Flags Metric Ref    Use Iface`,
+          L(`0.0.0.0         10.13.0.1       0.0.0.0         UG    0      0        0 br-lan`, 'cyan'),
+          `10.13.0.0       0.0.0.0         255.255.255.0   U     0      0        0 br-lan`,
+          `10.42.0.0       0.0.0.0         255.255.0.0     U     0      0        0 bat0`,
+        ]
+      }
+      return [`uso: route -n`]
+    },
+  },
+  {
+    name: 'df',
+    description: 'df -h — espaço em disco',
+    run: () => [
+      `Filesystem                Size      Used Available Use% Mounted on`,
+      `ubi0:overlay             48.0M      6.5M     41.5M  14% /overlay`,
+      `tmpfs                    29.4M     56.0K     29.3M   0% /tmp`,
+    ],
   },
   {
     name: 'uptime',
@@ -247,9 +288,12 @@ export const commands: TermCommand[] = [
         `{`,
         L(`  "hostname": "${HOSTNAME}",`, 'green'),
         `  "community": "RedeLivre",`,
+        `  "ap_ssid": "RedeLivre",`,
         `  "neighbors": 3,`,
         `  "gateway": "10.13.0.1",`,
-        `  "uptime": 86400`,
+        `  "uptime": 86400,`,
+        `  "load": [ 0.05, 0.10, 0.09 ],`,
+        `  "memory": { "total": 65536, "free": 32768 }`,
         `}`,
       ]
     },
