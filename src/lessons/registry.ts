@@ -1,4 +1,5 @@
 import type { Lesson } from './types'
+import { autoconfiguracao } from './autoconfiguracao'
 import { clientToInternet } from './client-to-internet'
 import { networkInterfaces } from './network-interfaces'
 import { whyLibreMesh } from './why-libremesh'
@@ -18,13 +19,8 @@ const upcoming = (order: number, id: string, title: string, blurb: string): Less
 export const lessons: Lesson[] = [
   whyLibreMesh,
   clientToInternet,
+  autoconfiguracao,
   networkInterfaces,
-  upcoming(
-    2,
-    'autoconfiguracao',
-    'Autoconfiguração e shared-state',
-    'Como um nó novo liga e se integra sozinho à rede, e como os dados são sincronizados pela mesh.',
-  ),
   upcoming(
     3,
     'pirania',
