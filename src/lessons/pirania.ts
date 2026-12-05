@@ -149,6 +149,10 @@ export const pirania: Lesson = {
         { swatch: 'var(--c-wifi)', label: 'código digitado e validado' },
         { swatch: 'var(--c-up)', label: 'acesso liberado pelo tempo do voucher' },
       ],
+      terminal: {
+        chips: ['voucher list', 'voucher add amiga'],
+        intro: ['Experimente listar e criar vouchers (simulado).'],
+      },
     },
 
     // ------------------------------------------------------------ 4

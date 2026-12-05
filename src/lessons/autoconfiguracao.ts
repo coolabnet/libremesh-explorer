@@ -107,6 +107,10 @@ export const autoconfiguracao: Lesson = {
         packets: [pkt('p1', ['node', 'autogen', 'applied'], 'data', { label: 'gera e aplica', hopMs: 1000 })],
       },
       legend: [{ swatch: 'var(--c-rel)', label: 'camadas que se fundem (da menor à maior prioridade)' }],
+      terminal: {
+        chips: ['cat /etc/config/lime-community', 'lime-config'],
+        intro: ['Veja o perfil da comunidade e regenere a configuração.'],
+      },
     },
 
     // ------------------------------------------------------------ 3

@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Lesson } from '../lessons/types'
 import NetworkDiagram from './NetworkDiagram'
+import { TerminalWindow } from './Terminal'
 
 type Depth = 'basico' | 'avancado'
 
 export default function LessonShell({
   lesson,
+  initialStep,
   onExit,
 }: {
   lesson: Lesson
+  initialStep?: number
   onExit: () => void
 }) {
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(initialStep ?? 0)
   const [playing, setPlaying] = useState(true)
   const [depth, setDepth] = useState<Depth>('basico')
 
@@ -107,6 +110,20 @@ export default function LessonShell({
                 </li>
               ))}
             </ul>
+          )}
+
+          {step.terminal && (
+            <div className="lesson-terminal">
+              <h3 className="lesson-terminal-title">💻 Terminal — experimente</h3>
+              <TerminalWindow
+                key={step.id}
+                chips={step.terminal.chips}
+                demo={step.terminal.demo}
+                welcome={step.terminal.intro}
+                compact
+                hideDemo
+              />
+            </div>
           )}
         </section>
 

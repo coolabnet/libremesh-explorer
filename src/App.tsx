@@ -5,14 +5,18 @@ import LessonShell from './components/LessonShell'
 import Terminal from './components/Terminal'
 import { getLesson, lessons } from './lessons/registry'
 
-type View = { name: 'home' } | { name: 'lesson'; id: string } | { name: 'glossary' } | { name: 'terminal' }
+type View =
+  | { name: 'home' }
+  | { name: 'lesson'; id: string; step?: number }
+  | { name: 'glossary' }
+  | { name: 'terminal' }
 
 function parseHash(): View {
   const h = window.location.hash
   if (h.startsWith('#/glossario')) return { name: 'glossary' }
   if (h.startsWith('#/terminal')) return { name: 'terminal' }
-  const m = h.match(/^#\/licao\/([^/]+)$/)
-  if (m) return { name: 'lesson', id: decodeURIComponent(m[1]) }
+  const m = h.match(/^#\/licao\/([^/]+)(?:\/(\d+))?$/)
+  if (m) return { name: 'lesson', id: decodeURIComponent(m[1]), step: m[2] ? Number(m[2]) - 1 : 0 }
   return { name: 'home' }
 }
 
@@ -32,7 +36,7 @@ export default function App() {
   if (view.name === 'lesson') {
     const lesson = getLesson(view.id)
     if (!lesson) return <Home lessons={lessons} onOpen={(id) => go(`#/licao/${id}`)} />
-    return <LessonShell lesson={lesson} onExit={() => go('#/')} />
+    return <LessonShell lesson={lesson} initialStep={view.step} onExit={() => go('#/')} />
   }
 
   if (view.name === 'glossary') return <Glossary onBack={() => go('#/')} />

@@ -972,3 +972,19 @@ h3 {
   border-color: var(--accent-strong);
   color: #fff;
 }
+
+.lesson-terminal {
+  margin-top: 22px;
+}
+
+.lesson-terminal-title {
+  font-size: 14px;
+  margin: 0 0 10px;
+  color: var(--text);
+}
+
+.terminal-window--compact .terminal-screen {
+  min-height: 160px;
+  max-height: 260px;
+  font-size: 13px;
+}

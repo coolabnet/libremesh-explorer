@@ -150,6 +150,10 @@ export const networkInterfaces: Lesson = {
         { swatch: 'var(--c-l2)', label: 'uma interface para o batman-adv' },
         { swatch: 'var(--c-l3)', label: 'outra para o Babel' },
       ],
+      terminal: {
+        chips: ['ip link', 'ip addr show br-lan', 'iw dev', 'cat /etc/config/lime-community'],
+        intro: ['Veja as interfaces deste nó:', 'Dica: clique nos chips abaixo.'],
+      },
     },
 
     // ------------------------------------------------------------ 4
@@ -281,6 +285,10 @@ export const networkInterfaces: Lesson = {
         { swatch: 'var(--c-l3)', label: 'Babel (L3)' },
         { swatch: 'var(--c-up)', label: 'saída para a internet' },
       ],
+      terminal: {
+        chips: ['batctl n', 'ip link'],
+        intro: ['Veja os vizinhos do batman-adv (batctl n).'],
+      },
     },
 
     // ------------------------------------------------------------ 7

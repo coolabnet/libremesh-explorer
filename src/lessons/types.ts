@@ -86,6 +86,12 @@ export interface LessonStep {
   advanced?: AdvancedBlock[]
   diagram: DiagramSpec
   legend?: LegendItem[]
+  /** terminal simulado embutido, opcional */
+  terminal?: {
+    chips?: string[]
+    demo?: string[]
+    intro?: string[]
+  }
 }
 
 export interface Lesson {
