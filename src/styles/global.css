@@ -680,3 +680,120 @@ h3 {
     white-space: normal;
   }
 }
+
+/* ---------------------------------------------------------------- glossário */
+
+.hero-glossary {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.hero-glossary:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.glossary {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 22px 48px;
+}
+
+.glossary-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 0 6px;
+}
+
+.glossary-header h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.glossary-subtitle {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.glossary-search {
+  margin: 14px 0 22px;
+}
+
+.glossary-search input {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  outline: none;
+}
+
+.glossary-search input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.glossary-group {
+  margin: 26px 0;
+}
+
+.glossary-group h2 {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-strong);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin: 0 0 12px;
+}
+
+.glossary-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.term {
+  padding: 12px 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.term dt {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.term dd {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.glossary-empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 40px 0;
+}
+
+@media (max-width: 860px) {
+  .glossary-list {
+    grid-template-columns: 1fr;
+  }
+}

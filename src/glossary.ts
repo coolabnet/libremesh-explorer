@@ -1,0 +1,208 @@
+export interface GlossaryTerm {
+  term: string
+  definition: string
+}
+
+export interface GlossaryGroup {
+  category: string
+  terms: GlossaryTerm[]
+}
+
+export const glossary: GlossaryGroup[] = [
+  {
+    category: 'Fundamentos',
+    terms: [
+      {
+        term: 'Firmware',
+        definition:
+          'O sistema operacional embutido dentro do roteador. Ele decide tudo o que o aparelho pode fazer.',
+      },
+      {
+        term: 'Software livre',
+        definition:
+          'Software cujo código é aberto: qualquer pessoa pode ver, modificar e distribuir.',
+      },
+      {
+        term: 'OpenWrt',
+        definition:
+          'Um Linux livre para roteadores. É a base sobre a qual o LibreMesh é construído.',
+      },
+      {
+        term: 'LibreMesh',
+        definition:
+          'Conjunto de pacotes sobre o OpenWrt que transforma roteadores comuns nos nós de uma rede mesh comunitária.',
+      },
+      {
+        term: 'Nó (node)',
+        definition: 'Cada aparelho (roteador) que faz parte da rede mesh.',
+      },
+      {
+        term: 'Rede mesh',
+        definition:
+          'Rede em que todos os nós roteiam o tráfego uns dos outros, sem um ponto central.',
+      },
+    ],
+  },
+  {
+    category: 'Interfaces',
+    terms: [
+      {
+        term: 'Interface de rede',
+        definition:
+          'Qualquer “porta” — física ou virtual — por onde os dados entram e saem de um nó.',
+      },
+      {
+        term: 'wlan0 / wlan1',
+        definition: 'Os rádios Wi-Fi do aparelho (2,4 GHz e 5 GHz, respectivamente).',
+      },
+      {
+        term: 'VAP',
+        definition:
+          'Interface virtual do Wi-Fi: o mesmo rádio “fatia” em vários usos ao mesmo tempo (ex.: wlan0-ap e wlan0-mesh).',
+      },
+      {
+        term: '802.11s',
+        definition:
+          'Padrão de rede mesh em camada 2, usado nas ligações entre os nós.',
+      },
+      {
+        term: 'br-lan',
+        definition:
+          'A ponte (bridge) que junta as interfaces numa única rede local.',
+      },
+      {
+        term: 'bat0',
+        definition: 'A interface lógica criada pelo batman-adv.',
+      },
+      {
+        term: 'MAC',
+        definition: 'O endereço físico único de cada aparelho de rede.',
+      },
+      {
+        term: 'IP',
+        definition: 'O endereço lógico que identifica um aparelho na rede.',
+      },
+    ],
+  },
+  {
+    category: 'Camadas e protocolos',
+    terms: [
+      {
+        term: 'Camada 2 (L2)',
+        definition:
+          'Nível de enlace: cuida da comunicação entre vizinhos diretos — e, com o batman-adv, da “nuvem” inteira.',
+      },
+      {
+        term: 'Camada 3 (L3)',
+        definition:
+          'Nível de rede: cuida do roteamento entre redes diferentes (com o Babel).',
+      },
+      {
+        term: 'batman-adv',
+        definition:
+          'Protocolo de roteamento mesh em camada 2. Faz vários nós parecerem uma única LAN.',
+      },
+      {
+        term: 'Babel',
+        definition:
+          'Protocolo de roteamento em camada 3. Conecta nuvens diferentes e escolhe o caminho até o gateway.',
+      },
+      {
+        term: 'DHCP',
+        definition: 'Protocolo que entrega endereços IP automaticamente aos clientes.',
+      },
+      {
+        term: 'Anycast',
+        definition:
+          'Endereço compartilhado por vários dispositivos ao mesmo tempo.',
+      },
+      {
+        term: 'anygw',
+        definition:
+          'A interface do “gateway qualquer” (anycast) que dá o mesmo endereço de saída a todos os clientes da nuvem.',
+      },
+    ],
+  },
+  {
+    category: 'Rede',
+    terms: [
+      {
+        term: 'Nuvem (cloud)',
+        definition:
+          'Grupo de nós que compartilham o mesmo SSID e formam uma única LAN na camada 2.',
+      },
+      {
+        term: 'SSID',
+        definition: 'O nome da rede Wi-Fi que aparece no seu aparelho.',
+      },
+      {
+        term: 'Gateway',
+        definition: 'O nó com saída para a internet.',
+      },
+      {
+        term: 'Lease',
+        definition: 'A concessão de um endereço IP a um cliente, por um tempo.',
+      },
+    ],
+  },
+  {
+    category: 'Autoconfiguração',
+    terms: [
+      {
+        term: 'Zero-config (autoconfiguração)',
+        definition:
+          'A capacidade do nó se configurar e se juntar à rede sozinho, ao ser ligado.',
+      },
+      {
+        term: 'lime-config',
+        definition:
+          'O comando que gera a configuração do nó a partir de camadas (lime-defaults, lime-community, lime-node).',
+      },
+      {
+        term: 'first-boot-wizard',
+        definition:
+          'Escaneia as redes LibreMesh ao redor e junta o nó novo a elas automaticamente.',
+      },
+      {
+        term: 'shared-state',
+        definition:
+          'Mecanismo que compartilha dados entre os nós, sem servidor central.',
+      },
+      {
+        term: 'CRDT',
+        definition:
+          'Estrutura de dados replicada que se sincroniza e resolve conflitos sozinha.',
+      },
+    ],
+  },
+  {
+    category: 'Pirania',
+    terms: [
+      {
+        term: 'Pirania',
+        definition:
+          'Portal cativo com vouchers do LibreMesh, para controlar o acesso à internet.',
+      },
+      {
+        term: 'Portal cativo',
+        definition:
+          'Página que intercepta o tráfego de quem não está autorizado e o redireciona para uma tela de entrada.',
+      },
+      {
+        term: 'Voucher',
+        definition:
+          'Código de acesso que, quando ativado, libera a internet para um aparelho.',
+      },
+      {
+        term: 'Tranca Redes',
+        definition:
+          'Controle de acesso por horário (ex.: liberar só sites educativos durante o horário da escola).',
+      },
+      {
+        term: 'nftables',
+        definition:
+          'O firewall do Linux usado pelo Pirania para capturar e filtrar o tráfego.',
+      },
+    ],
+  },
+]

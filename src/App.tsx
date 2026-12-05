@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
+import Glossary from './components/Glossary'
 import Home from './components/Home'
 import LessonShell from './components/LessonShell'
 import { getLesson, lessons } from './lessons/registry'
 
-type View = { name: 'home' } | { name: 'lesson'; id: string }
+type View = { name: 'home' } | { name: 'lesson'; id: string } | { name: 'glossary' }
 
 function parseHash(): View {
-  const m = window.location.hash.match(/^#\/licao\/([^/]+)$/)
+  const h = window.location.hash
+  if (h.startsWith('#/glossario')) return { name: 'glossary' }
+  const m = h.match(/^#\/licao\/([^/]+)$/)
   if (m) return { name: 'lesson', id: decodeURIComponent(m[1]) }
   return { name: 'home' }
 }
@@ -20,18 +23,17 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  const openLesson = (id: string) => {
-    window.location.hash = `#/licao/${id}`
-  }
-  const goHome = () => {
-    window.location.hash = '#/'
+  const go = (hash: string) => {
+    window.location.hash = hash
   }
 
   if (view.name === 'lesson') {
     const lesson = getLesson(view.id)
-    if (!lesson) return <Home lessons={lessons} onOpen={openLesson} />
-    return <LessonShell lesson={lesson} onExit={goHome} />
+    if (!lesson) return <Home lessons={lessons} onOpen={(id) => go(`#/licao/${id}`)} />
+    return <LessonShell lesson={lesson} onExit={() => go('#/')} />
   }
 
-  return <Home lessons={lessons} onOpen={openLesson} />
+  if (view.name === 'glossary') return <Glossary onBack={() => go('#/')} />
+
+  return <Home lessons={lessons} onOpen={(id) => go(`#/licao/${id}`)} />
 }

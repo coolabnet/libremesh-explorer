@@ -26,6 +26,9 @@ export default function Home({
           <span>shared-state</span>
           <span>Pirania</span>
         </div>
+        <a className="hero-glossary" href="#/glossario">
+          📖 Glossário de termos
+        </a>
       </header>
 
       <section className="lessons">
