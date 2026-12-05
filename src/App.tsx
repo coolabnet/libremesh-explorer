@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react'
 import Glossary from './components/Glossary'
 import Home from './components/Home'
 import LessonShell from './components/LessonShell'
+import Terminal from './components/Terminal'
 import { getLesson, lessons } from './lessons/registry'
 
-type View = { name: 'home' } | { name: 'lesson'; id: string } | { name: 'glossary' }
+type View = { name: 'home' } | { name: 'lesson'; id: string } | { name: 'glossary' } | { name: 'terminal' }
 
 function parseHash(): View {
   const h = window.location.hash
   if (h.startsWith('#/glossario')) return { name: 'glossary' }
+  if (h.startsWith('#/terminal')) return { name: 'terminal' }
   const m = h.match(/^#\/licao\/([^/]+)$/)
   if (m) return { name: 'lesson', id: decodeURIComponent(m[1]) }
   return { name: 'home' }
@@ -34,6 +36,7 @@ export default function App() {
   }
 
   if (view.name === 'glossary') return <Glossary onBack={() => go('#/')} />
+  if (view.name === 'terminal') return <Terminal onBack={() => go('#/')} />
 
   return <Home lessons={lessons} onOpen={(id) => go(`#/licao/${id}`)} />
 }
