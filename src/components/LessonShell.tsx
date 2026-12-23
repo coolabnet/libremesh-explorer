@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Lesson } from '../lessons/types'
 import { useProgress, visitStep } from '../progress'
+import FirewallSimulator from './FirewallSimulator'
 import NetworkDiagram from './NetworkDiagram'
 import { TerminalWindow } from './Terminal'
 
@@ -140,7 +141,8 @@ export default function LessonShell({
         </section>
 
         <section className="stage">
-          <NetworkDiagram key={step.id} diagram={step.diagram} playing={playing} />
+          {step.firewall && <FirewallSimulator key={step.id} spec={step.firewall} playing={playing} />}
+          {step.diagram && <NetworkDiagram key={step.id} diagram={step.diagram} playing={playing} />}
         </section>
       </main>
 

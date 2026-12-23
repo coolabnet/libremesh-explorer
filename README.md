@@ -47,6 +47,7 @@ pnpm preview  # serve o build de produção
 src/
   courses.ts                 # trilhas, nota mínima e sorteio da prova
   progress.ts                # progresso salvo no navegador
+  firewall.ts                # regras do Pirania usadas no simulador de firewall
   challenges/                # desafios e questões de prova de cada lição
   lessons/
     types.ts                 # tipos de lições, passos e diagramas
@@ -56,6 +57,7 @@ src/
     NetworkDiagram.tsx       # motor de diagrama SVG animado
     LessonShell.tsx          # página da lição (stepper + narrativa)
     Home.tsx                 # página inicial (trilhas e progresso)
+    FirewallSimulator.tsx    # simulador regra por regra (lição do Pirania)
     Challenges.tsx           # desafios da lição
     Exam.tsx                 # prova final
     Certificate.tsx          # certificado (SVG, PNG e impressão)
