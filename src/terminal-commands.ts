@@ -49,7 +49,8 @@ export const commands: TermCommand[] = [
           `10.42.0.0/16 via ca:fe:00:aa:bb:cc dev bat0 proto babel`,
         ]
       }
-      if (args[0] === 'addr' || args[0] === 'a') {
+      if (args[0] === '-6') args = args.slice(1)
+      if (args[0] === 'addr' || args[0] === 'address' || args[0] === 'a') {
         return [
           L(`7: br-lan: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP`),
           `    link/ether ca:fe:00:11:22:37 brd ff:ff:ff:ff:ff:ff`,

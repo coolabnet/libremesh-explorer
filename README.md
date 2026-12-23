@@ -7,6 +7,18 @@ Inspirado no [Protocol Explorer](https://protocol-explorer-alpha.vercel.app/), m
 funcionamento de uma rede mesh comunitária: a camada 2 com **batman-adv**, o roteamento com
 **Babel**, o conceito de **anycast** e a saída para a internet.
 
+## Como o curso funciona
+
+O site tem duas trilhas (**LibreMesh** e **Fundamentos de Redes**), cada uma com seu certificado:
+
+1. **Lições**: passos animados, com terminal simulado.
+2. **Desafios**: ao fim de cada lição, perguntas e tarefas no terminal. Resolver todos conclui a lição.
+3. **Prova final**: liberada ao concluir a trilha. Sorteia questões de todas as lições e exige 70% de acertos.
+4. **Certificado**: com o nome da pessoa, para baixar em PNG ou salvar em PDF.
+
+O site é estático, sem servidor nem login: o progresso fica no `localStorage` do navegador. Por isso o
+certificado é de estudo autodidata e **não é verificável** por terceiros.
+
 ## Stack
 
 - Vite + React + TypeScript
@@ -33,6 +45,9 @@ pnpm preview  # serve o build de produção
 
 ```
 src/
+  courses.ts                 # trilhas, nota mínima e sorteio da prova
+  progress.ts                # progresso salvo no navegador
+  challenges/                # desafios e questões de prova de cada lição
   lessons/
     types.ts                 # tipos de lições, passos e diagramas
     registry.ts              # lista de lições
@@ -40,7 +55,10 @@ src/
   components/
     NetworkDiagram.tsx       # motor de diagrama SVG animado
     LessonShell.tsx          # página da lição (stepper + narrativa)
-    Home.tsx                 # página inicial
+    Home.tsx                 # página inicial (trilhas e progresso)
+    Challenges.tsx           # desafios da lição
+    Exam.tsx                 # prova final
+    Certificate.tsx          # certificado (SVG, PNG e impressão)
   styles/global.css          # tema claro/escuro + layout responsivo
 ```
 
@@ -48,6 +66,11 @@ src/
 
 1. Crie um arquivo em `src/lessons/` exportando um objeto `Lesson`.
 2. Registre-o em `src/lessons/registry.ts`.
+3. Escreva os desafios em `src/challenges/`, usando o `id` da lição como chave. Sem desafios, a lição
+   nunca é concluída e a prova da trilha fica bloqueada.
+
+Nos quizzes, a **primeira opção é a correta** (a ordem é embaralhada na tela). Não renomeie o `id` de um
+desafio já publicado: o progresso salvo depende dele.
 
 Cada passo (`LessonStep`) tem texto básico, texto de aprofundamento opcional e um `DiagramSpec`
 (nós, enlaces, nuvens e pacotes animados) — veja os tipos em `src/lessons/types.ts`.

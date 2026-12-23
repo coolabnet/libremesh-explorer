@@ -1,30 +1,50 @@
 import { useEffect, useState } from 'react'
+import Certificate from './components/Certificate'
+import Challenges from './components/Challenges'
+import Exam from './components/Exam'
 import Glossary from './components/Glossary'
 import Home from './components/Home'
 import LessonShell from './components/LessonShell'
 import Terminal from './components/Terminal'
-import { fundamentos, getLesson, lessons } from './lessons/registry'
+import { getTrack, trackOfLesson, tracks, type Track } from './courses'
+import { getLesson } from './lessons/registry'
+import type { Lesson } from './lessons/types'
 
 type View =
-  | { name: 'home' }
-  | { name: 'lesson'; id: string; step?: number }
+  | { name: 'home'; track: Track }
+  | { name: 'lesson'; lesson: Lesson; step?: number }
+  | { name: 'challenges'; lesson: Lesson }
+  | { name: 'exam'; track: Track }
+  | { name: 'certificate'; track: Track }
   | { name: 'glossary' }
   | { name: 'terminal' }
 
 function parseHash(): View {
-  const h = window.location.hash
-  if (h.startsWith('#/glossario')) return { name: 'glossary' }
-  if (h.startsWith('#/terminal')) return { name: 'terminal' }
-  const m = h.match(/^#\/licao\/([^/]+)(?:\/(\d+))?$/)
-  if (m) return { name: 'lesson', id: decodeURIComponent(m[1]), step: m[2] ? Number(m[2]) - 1 : 0 }
-  return { name: 'home' }
+  const [page, id = '', extra] = window.location.hash.replace(/^#\/?/, '').split('/')
+  const lesson = getLesson(id)
+  const track = getTrack(id)
+
+  if (page === 'glossario') return { name: 'glossary' }
+  if (page === 'terminal') return { name: 'terminal' }
+  if (page === 'licao' && lesson) {
+    if (extra === 'desafios') return { name: 'challenges', lesson }
+    return { name: 'lesson', lesson, step: extra ? Number(extra) - 1 : undefined }
+  }
+  if (page === 'prova' && track) return { name: 'exam', track }
+  if (page === 'certificado' && track) return { name: 'certificate', track }
+  return { name: 'home', track: track ?? tracks[0] }
 }
 
 export default function App() {
   const [view, setView] = useState<View>(parseHash)
 
   useEffect(() => {
-    const onHash = () => setView(parseHash())
+    const onHash = () => {
+      const next = parseHash()
+      setView(next)
+      // trocar de trilha na página inicial não deve pular a tela
+      if (next.name !== 'home') window.scrollTo(0, 0)
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -33,14 +53,28 @@ export default function App() {
     window.location.hash = hash
   }
 
-  if (view.name === 'lesson') {
-    const lesson = getLesson(view.id)
-    if (!lesson) return <Home lessons={lessons} fundamentos={fundamentos} onOpen={(id) => go(`#/licao/${id}`)} />
-    return <LessonShell lesson={lesson} initialStep={view.step} onExit={() => go('#/')} />
+  switch (view.name) {
+    case 'lesson':
+      return (
+        <LessonShell
+          key={`${view.lesson.id}/${view.step}`}
+          lesson={view.lesson}
+          initialStep={view.step}
+          onExit={() => go(`#/trilha/${trackOfLesson(view.lesson.id).id}`)}
+          onFinish={() => go(`#/licao/${view.lesson.id}/desafios`)}
+        />
+      )
+    case 'challenges':
+      return <Challenges key={view.lesson.id} lesson={view.lesson} />
+    case 'exam':
+      return <Exam key={view.track.id} track={view.track} />
+    case 'certificate':
+      return <Certificate track={view.track} />
+    case 'glossary':
+      return <Glossary onBack={() => go('#/')} />
+    case 'terminal':
+      return <Terminal onBack={() => go('#/')} />
+    default:
+      return <Home track={view.track} />
   }
-
-  if (view.name === 'glossary') return <Glossary onBack={() => go('#/')} />
-  if (view.name === 'terminal') return <Terminal onBack={() => go('#/')} />
-
-  return <Home lessons={lessons} fundamentos={fundamentos} onOpen={(id) => go(`#/licao/${id}`)} />
 }

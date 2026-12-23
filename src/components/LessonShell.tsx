@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Lesson } from '../lessons/types'
+import { useProgress, visitStep } from '../progress'
 import NetworkDiagram from './NetworkDiagram'
 import { TerminalWindow } from './Terminal'
 
@@ -9,12 +10,19 @@ export default function LessonShell({
   lesson,
   initialStep,
   onExit,
+  onFinish,
 }: {
   lesson: Lesson
   initialStep?: number
   onExit: () => void
+  onFinish: () => void
 }) {
-  const [index, setIndex] = useState(initialStep ?? 0)
+  const { lastStep } = useProgress()
+  const [index, setIndex] = useState(() => {
+    // sem passo no endereço, retoma de onde a pessoa parou
+    const start = initialStep ?? lastStep[lesson.id] ?? 0
+    return Math.max(0, Math.min(lesson.steps.length - 1, Math.trunc(start) || 0))
+  })
   const [playing, setPlaying] = useState(true)
   const [depth, setDepth] = useState<Depth>('basico')
 
@@ -29,8 +37,12 @@ export default function LessonShell({
     [total],
   )
 
+  useEffect(() => visitStep(lesson.id, index), [lesson.id, index])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // as setas movem o cursor quando se digita no terminal
+      if (e.target instanceof HTMLInputElement) return
       if (e.key === 'ArrowRight') goTo(index + 1)
       if (e.key === 'ArrowLeft') goTo(index - 1)
     }
@@ -44,7 +56,7 @@ export default function LessonShell({
     <div className="lesson">
       <header className="lesson-header">
         <button className="btn-ghost" onClick={onExit}>
-          ← Início
+          ← Trilha
         </button>
         <div className="lesson-header-titles">
           <h1>{lesson.title}</h1>
@@ -150,13 +162,15 @@ export default function LessonShell({
         <span className="step-count">
           {index + 1} / {total}
         </span>
-        <button
-          className="btn"
-          onClick={() => goTo(index + 1)}
-          disabled={index === total - 1}
-        >
-          Próximo →
-        </button>
+        {index === total - 1 ? (
+          <button className="btn btn-primary" onClick={onFinish}>
+            Ir para os desafios →
+          </button>
+        ) : (
+          <button className="btn" onClick={() => goTo(index + 1)}>
+            Próximo →
+          </button>
+        )}
       </footer>
     </div>
   )

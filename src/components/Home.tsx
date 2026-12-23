@@ -1,39 +1,39 @@
 import { useState } from 'react'
+import { getAssessment } from '../challenges'
+import { examSize, passMark, tracks, type Track } from '../courses'
 import type { Lesson } from '../lessons/types'
+import {
+  isLessonDone,
+  isLessonStarted,
+  pendingLessons,
+  resetProgress,
+  useProgress,
+  type Progress,
+} from '../progress'
+import ProgressBar from './ProgressBar'
 
-type Section = 'libremesh' | 'fundamentos'
-
-export default function Home({
-  lessons,
-  fundamentos,
-  onOpen,
-}: {
-  lessons: Lesson[]
-  fundamentos: Lesson[]
-  onOpen: (id: string) => void
-}) {
-  const [section, setSection] = useState<Section>('libremesh')
-  const list = section === 'libremesh' ? lessons : fundamentos
+export default function Home({ track }: { track: Track }) {
+  const progress = useProgress()
+  const pending = pendingLessons(progress, track)
+  const done = track.lessons.length - pending.length
 
   return (
     <div className="home">
       <header className="hero">
-        <div className="hero-badge">Redes mesh comunitárias · explicadas de forma visual</div>
+        <div className="hero-badge">Curso livre e gratuito · com certificado</div>
         <h1>
           LibreMesh <span className="hero-accent">Explorer</span>
         </h1>
         <p className="hero-lede">
-          Entenda, passo a passo e com animações, como funciona o{' '}
-          <strong>LibreMesh</strong> — o sistema que transforma roteadores comuns nos nós de uma
-          rede livre, aberta e descentralizada.
+          Aprenda, passo a passo e com animações, como funciona o <strong>LibreMesh</strong>, o sistema
+          que transforma roteadores comuns nos nós de uma rede livre, aberta e descentralizada.
         </p>
-        <div className="hero-pills">
-          <span>batman-adv</span>
-          <span>Babel</span>
-          <span>anycast</span>
-          <span>shared-state</span>
-          <span>Pirania</span>
-        </div>
+        <ol className="how">
+          <li>Estude as lições</li>
+          <li>Resolva os desafios</li>
+          <li>Passe na prova final</li>
+          <li>Ganhe o certificado</li>
+        </ol>
         <div className="hero-links">
           <a className="hero-glossary" href="#/glossario">
             📖 Glossário de termos
@@ -44,53 +44,37 @@ export default function Home({
         </div>
       </header>
 
-      <div className="section-tabs" role="tablist">
-        <button
-          role="tab"
-          aria-selected={section === 'libremesh'}
-          className={section === 'libremesh' ? 'stab active' : 'stab'}
-          onClick={() => setSection('libremesh')}
-        >
-          LibreMesh
-        </button>
-        <button
-          role="tab"
-          aria-selected={section === 'fundamentos'}
-          className={section === 'fundamentos' ? 'stab active' : 'stab'}
-          onClick={() => setSection('fundamentos')}
-        >
-          Fundamentos de Redes <span className="tab-hint">· para iniciantes</span>
-        </button>
-      </div>
+      <nav className="section-tabs" aria-label="Trilhas">
+        {tracks.map((t) => (
+          <a
+            key={t.id}
+            href={`#/trilha/${t.id}`}
+            aria-current={t.id === track.id ? 'page' : undefined}
+            className={t.id === track.id ? 'stab active' : 'stab'}
+          >
+            {t.title}
+            {t.id === 'fundamentos' && <span className="tab-hint"> · para iniciantes</span>}
+          </a>
+        ))}
+      </nav>
 
-      {section === 'fundamentos' && (
-        <p className="section-note">
-          Nunca estudou redes? Comece por aqui — lições do zero, com animações e comandos para
-          experimentar no terminal.
-        </p>
-      )}
+      <p className="section-note">{track.note}</p>
+
+      <section className="track-panel">
+        <div className="track-panel-info">
+          <strong>
+            {done} de {track.lessons.length} lições concluídas
+          </strong>
+          <ProgressBar value={done} max={track.lessons.length} label="Lições concluídas" />
+        </div>
+        <NextAction track={track} progress={progress} next={pending[0]} />
+      </section>
 
       <section className="lessons">
-        {list.map((lesson) => (
-          <article
-            key={lesson.id}
-            className={lesson.available ? 'card' : 'card card-disabled'}
-            onClick={() => lesson.available && onOpen(lesson.id)}
-          >
-            <div className="card-top">
-              <span className="card-order">{String(lesson.order).padStart(2, '0')}</span>
-              {lesson.badge && <span className="card-badge">{lesson.badge}</span>}
-            </div>
-            <h2>{lesson.title}</h2>
-            <p className="card-subtitle">{lesson.subtitle}</p>
-            <p className="card-blurb">{lesson.blurb}</p>
-            {lesson.available ? (
-              <span className="card-cta">Começar lição →</span>
-            ) : (
-              <span className="card-cta card-cta-muted">Em breve</span>
-            )}
-          </article>
+        {track.lessons.map((lesson) => (
+          <LessonCard key={lesson.id} lesson={lesson} progress={progress} />
         ))}
+        <FinalCard track={track} progress={progress} pending={pending.length} />
       </section>
 
       <footer className="home-footer">
@@ -107,7 +91,150 @@ export default function Home({
             Coolab
           </a>
         </p>
+        <ResetProgress />
       </footer>
     </div>
+  )
+}
+
+function NextAction({ track, progress, next }: { track: Track; progress: Progress; next?: Lesson }) {
+  if (progress.exams[track.id]) {
+    return (
+      <a className="btn btn-primary" href={`#/certificado/${track.id}`}>
+        🎓 Ver certificado
+      </a>
+    )
+  }
+  if (!next) {
+    return (
+      <a className="btn btn-primary" href={`#/prova/${track.id}`}>
+        Fazer a prova final →
+      </a>
+    )
+  }
+  const started = track.lessons.some((l) => isLessonStarted(progress, l.id))
+  return (
+    <a className="btn btn-primary" href={`#/licao/${next.id}`}>
+      {started ? 'Continuar' : 'Começar'}: {next.title} →
+    </a>
+  )
+}
+
+function LessonCard({ lesson, progress }: { lesson: Lesson; progress: Progress }) {
+  const order = String(lesson.order).padStart(2, '0')
+
+  if (!lesson.available) {
+    return (
+      <article className="card card-disabled">
+        <div className="card-top">
+          <span className="card-order">{order}</span>
+        </div>
+        <h2>{lesson.title}</h2>
+        <p className="card-subtitle">{lesson.subtitle}</p>
+        <p className="card-blurb">{lesson.blurb}</p>
+        <span className="card-cta card-cta-muted">Em breve</span>
+      </article>
+    )
+  }
+
+  const { challenges } = getAssessment(lesson.id)
+  const solved = challenges.filter((c) => progress.solved[lesson.id]?.includes(c.id)).length
+  const done = isLessonDone(progress, lesson.id)
+  const started = isLessonStarted(progress, lesson.id)
+
+  return (
+    <a className={done ? 'card card-done' : 'card'} href={`#/licao/${lesson.id}`}>
+      <div className="card-top">
+        <span className="card-order">{order}</span>
+        {done ? (
+          <span className="card-badge card-badge-done">✓ Concluída</span>
+        ) : started ? (
+          <span className="card-badge">Em andamento</span>
+        ) : (
+          lesson.badge && <span className="card-badge">{lesson.badge}</span>
+        )}
+      </div>
+      <h2>{lesson.title}</h2>
+      <p className="card-subtitle">{lesson.subtitle}</p>
+      <p className="card-blurb">{lesson.blurb}</p>
+      <div className="card-foot">
+        <span className="card-cta">
+          {done ? 'Rever lição' : started ? 'Continuar lição' : 'Começar lição'} →
+        </span>
+        <span className="card-count">
+          {solved}/{challenges.length} desafios
+        </span>
+      </div>
+    </a>
+  )
+}
+
+function FinalCard({ track, progress, pending }: { track: Track; progress: Progress; pending: number }) {
+  const total = examSize(track)
+  const result = progress.exams[track.id]
+  const locked = pending > 0 && !result
+
+  return (
+    <article className={locked ? 'card card-final card-disabled' : 'card card-final'}>
+      <div className="card-top">
+        <span className="card-order">{locked ? '🔒' : '🎓'}</span>
+        <span className="card-badge">Certificado</span>
+      </div>
+      <h2>Prova final</h2>
+      <p className="card-subtitle">{track.certificate}</p>
+      <p className="card-blurb">
+        {total} questões sorteadas de todas as lições. Acerte pelo menos {passMark(total)} para ganhar o
+        certificado. Pode tentar quantas vezes quiser.
+      </p>
+      {result ? (
+        <div className="card-foot">
+          <a className="card-cta" href={`#/certificado/${track.id}`}>
+            Ver certificado →
+          </a>
+          <span className="card-count">
+            {result.score}/{result.total} acertos
+          </span>
+        </div>
+      ) : locked ? (
+        <span className="card-cta card-cta-muted">
+          {pending === 1 ? 'Falta 1 lição' : `Faltam ${pending} lições`}
+        </span>
+      ) : (
+        <a className="card-cta" href={`#/prova/${track.id}`}>
+          Fazer a prova →
+        </a>
+      )}
+    </article>
+  )
+}
+
+function ResetProgress() {
+  const [asking, setAsking] = useState(false)
+  if (!asking) {
+    return (
+      <p>
+        Seu progresso fica salvo só neste navegador.{' '}
+        <button className="btn-link" onClick={() => setAsking(true)}>
+          Apagar progresso
+        </button>
+      </p>
+    )
+  }
+  return (
+    <p role="alert">
+      Apagar desafios, provas e certificados deste navegador? Não dá para desfazer.{' '}
+      <button
+        className="btn-link"
+        onClick={() => {
+          resetProgress()
+          setAsking(false)
+        }}
+      >
+        Sim, apagar
+      </button>{' '}
+      <button className="btn-link" onClick={() => setAsking(false)} autoFocus>
+        Cancelar
+      </button>
+    </p>
   )
 }
