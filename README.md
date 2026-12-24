@@ -58,6 +58,7 @@ src/
     client-to-internet.ts    # lição 1: "Do cliente à internet"
   components/
     NetworkDiagram.tsx       # motor de diagrama SVG animado
+    BasicsScenes.tsx         # cenas de camadas, máscara, CIDR e cabos
     ConnectionScene.tsx      # cenas de portas, conexões e ações do firewall
     RadioScene.tsx           # cenas de ondas de rádio da lição de Wi-Fi
     LessonShell.tsx          # página da lição (stepper + narrativa)
