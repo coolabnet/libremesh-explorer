@@ -1,4 +1,5 @@
 // Tipos que descrevem as lições e os diagramas animados do explorador.
+import type { FirewallMode, PacketId, SourceId } from '../firewall'
 
 export type NodeKind = 'phone' | 'node' | 'gateway' | 'internet' | 'server' | 'router' | 'computer'
 
@@ -67,6 +68,13 @@ export interface DiagramSpec {
   clouds?: CloudSpec[]
 }
 
+/** simulador de regras de firewall; a primeira origem e o primeiro pacote já vêm escolhidos */
+export interface FirewallSpec {
+  sources: SourceId[]
+  packets: PacketId[]
+  mode?: FirewallMode
+}
+
 export interface LegendItem {
   swatch: string
   label: string
@@ -84,7 +92,9 @@ export interface LessonStep {
   basic: string[]
   /** aprofundamento técnico, opcional */
   advanced?: AdvancedBlock[]
-  diagram: DiagramSpec
+  /** o passo mostra o diagrama ou, no lugar dele, o simulador de firewall */
+  diagram?: DiagramSpec
+  firewall?: FirewallSpec
   legend?: LegendItem[]
   /** terminal simulado embutido, opcional */
   terminal?: {

@@ -32,12 +32,15 @@ export function TerminalWindow({
   welcome,
   compact = false,
   hideDemo = false,
+  onCommand,
 }: {
   chips?: string[]
   demo?: string[]
   welcome?: TermLine[]
   compact?: boolean
   hideDemo?: boolean
+  /** avisa qual comando foi executado (com espaços normalizados) */
+  onCommand?: (command: string) => void
 }) {
   const [lines, setLines] = useState<HistLine[]>(() => (welcome ?? DEFAULT_WELCOME).map(toHist))
   const [input, setInput] = useState('')
@@ -59,6 +62,7 @@ export function TerminalWindow({
     const trimmed = raw.trim()
     setLines((prev) => [...prev, { kind: 'in', text: trimmed }])
     if (!trimmed) return
+    onCommand?.(trimmed.replace(/\s+/g, ' '))
     const [name, ...args] = trimmed.split(/\s+/)
     if (name === 'clear') {
       setLines([])

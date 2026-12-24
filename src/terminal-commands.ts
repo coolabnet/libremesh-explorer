@@ -49,7 +49,8 @@ export const commands: TermCommand[] = [
           `10.42.0.0/16 via ca:fe:00:aa:bb:cc dev bat0 proto babel`,
         ]
       }
-      if (args[0] === 'addr' || args[0] === 'a') {
+      if (args[0] === '-6') args = args.slice(1)
+      if (args[0] === 'addr' || args[0] === 'address' || args[0] === 'a') {
         return [
           L(`7: br-lan: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP`),
           `    link/ether ca:fe:00:11:22:37 brd ff:ff:ff:ff:ff:ff`,
@@ -147,6 +148,61 @@ export const commands: TermCommand[] = [
       L(`[lime-config] system... ok`, 'dim'),
       L(`[lime-config] pronto → /etc/config/lime-autogen`, 'green'),
     ],
+  },
+  {
+    name: 'nft',
+    description: 'nft list … — regras de firewall do Pirania',
+    run: (args) => {
+      const [list, kind, family, table, name] = args
+      if (list === 'list' && family === 'inet' && table === 'pirania') {
+        if (kind === 'set' && name === 'pirania-auth-macs') {
+          return [
+            `table inet pirania {`,
+            L(`        set pirania-auth-macs {`, 'cyan'),
+            `                type ether_addr`,
+            L(`                elements = { 00:11:22:33:44:55 }`, 'green'),
+            `        }`,
+            `}`,
+          ]
+        }
+        if (kind === 'chain' && name === 'pirania_prerouting') {
+          return [
+            `table inet pirania {`,
+            L(`        chain pirania_prerouting {`, 'cyan'),
+            L(`                ip daddr @pirania-allowlist-ipv4 accept`, 'green'),
+            L(`                ip6 daddr @pirania-allowlist-ipv6 accept`, 'green'),
+            L(`                udp dport { 67, 68 } accept`, 'green'),
+            L(`                udp dport { 546, 547 } accept`, 'green'),
+            L(`                ether saddr @pirania-auth-macs accept`, 'green'),
+            L(`                tcp dport 80 redirect to :59080`, 'yellow'),
+            L(`                udp dport 53 redirect to :59053`, 'yellow'),
+            `                tcp dport 443 return`,
+            L(`                drop`, 'red'),
+            `        }`,
+            `}`,
+          ]
+        }
+        if (kind === 'chain' && name === 'pirania_forward') {
+          return [
+            `table inet pirania {`,
+            L(`        chain pirania_forward {`, 'cyan'),
+            L(`                ether saddr @pirania-auth-macs return`, 'green'),
+            L(`                udp dport 53 return`, 'green'),
+            L(`                ip daddr @pirania-allowlist-ipv4 return`, 'green'),
+            L(`                ip6 daddr @pirania-allowlist-ipv6 return`, 'green'),
+            L(`                tcp dport 443 ether saddr != @pirania-auth-macs reject with tcp reset`, 'red'),
+            `        }`,
+            `}`,
+          ]
+        }
+      }
+      return [
+        L('tente um destes:', 'dim'),
+        'nft list chain inet pirania pirania_prerouting',
+        'nft list chain inet pirania pirania_forward',
+        'nft list set inet pirania pirania-auth-macs',
+      ]
+    },
   },
   {
     name: 'voucher',
