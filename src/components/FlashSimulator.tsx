@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { SimulatorScene } from '../install/types'
+import type { SimulatorFiles, SimulatorScene } from '../install/types'
 
 type FileKind = 'factory' | 'sysupgrade' | 'outro-modelo'
-
-const FILES: { kind: FileKind; name: string }[] = [
-  { kind: 'outro-modelo', name: 'tl-wdr4300-v1-squashfs-factory.bin' },
-  { kind: 'sysupgrade', name: 'tl-wdr3500-v1-squashfs-sysupgrade.bin' },
-  { kind: 'factory', name: 'tl-wdr3500-v1-squashfs-factory.bin' },
-]
 
 const SCENES: Record<SimulatorScene, { title: string; address: string; right: FileKind; button: string }> = {
   fabrica: {
@@ -24,19 +18,11 @@ const SCENES: Record<SimulatorScene, { title: string; address: string; right: Fi
   },
 }
 
-const OTHER_MODEL =
-  'Este arquivo é do WDR4300. Num roteador de verdade, ele poderia ser recusado ou, pior, gravado e inutilizar o aparelho. Leia o modelo no nome do arquivo.'
-
-const WRONG: Record<SimulatorScene, Partial<Record<FileKind, string>>> = {
-  fabrica: {
-    'outro-modelo': OTHER_MODEL,
-    sysupgrade:
-      'O sysupgrade é para quem já tem OpenWrt. Este roteador ainda está com o firmware de fábrica, então o certo é o factory.',
-  },
-  openwrt: {
-    'outro-modelo': OTHER_MODEL,
-    factory: 'O factory é só para sair do firmware de fábrica. Este roteador já tem OpenWrt, então o certo é o sysupgrade.',
-  },
+const WRONG_TYPE: Record<SimulatorScene, string> = {
+  fabrica:
+    'O sysupgrade é para quem já tem OpenWrt. Este roteador ainda está com o firmware de fábrica, então o certo é o factory.',
+  openwrt:
+    'O factory é só para sair do firmware de fábrica. Este roteador já tem OpenWrt, então o certo é o sysupgrade.',
 }
 
 const KEEP_SETTINGS =
@@ -45,8 +31,13 @@ const KEEP_SETTINGS =
 type Phase = 'escolher' | 'gravando' | 'pronto' | 'interrompido'
 
 /** Página de atualização de mentira, para treinar a escolha do arquivo e a espera. */
-export default function FlashSimulator({ scene }: { scene: SimulatorScene }) {
+export default function FlashSimulator({ scene, files }: { scene: SimulatorScene; files: SimulatorFiles }) {
   const { title, address, right, button } = SCENES[scene]
+  const options: { kind: FileKind; name: string }[] = [
+    { kind: 'outro-modelo', name: files.other.file },
+    { kind: 'sysupgrade', name: files.sysupgrade },
+    { kind: 'factory', name: files.factory },
+  ]
   const [file, setFile] = useState<FileKind | null>(null)
   const [keep, setKeep] = useState(true)
   const [error, setError] = useState('')
@@ -65,8 +56,12 @@ export default function FlashSimulator({ scene }: { scene: SimulatorScene }) {
 
   const send = () => {
     if (!file) return setError('Escolha um arquivo primeiro.')
-    const wrong = file === right ? '' : (WRONG[scene][file] ?? '')
-    if (wrong) return setError(wrong)
+    if (file === 'outro-modelo') {
+      return setError(
+        `Este arquivo é do ${files.other.name}. Num roteador de verdade, ele poderia ser recusado ou, pior, gravado e inutilizar o aparelho. Leia o modelo no nome do arquivo.`,
+      )
+    }
+    if (file !== right) return setError(WRONG_TYPE[scene])
     if (scene === 'openwrt' && keep) return setError(KEEP_SETTINGS)
     setError('')
     setPercent(0)
@@ -93,7 +88,7 @@ export default function FlashSimulator({ scene }: { scene: SimulatorScene }) {
           <>
             <fieldset className="sim-files">
               <legend>Qual arquivo enviar?</legend>
-              {FILES.map((f) => (
+              {options.map((f) => (
                 <label key={f.kind} className={file === f.kind ? 'option selected' : 'option'}>
                   <input
                     type="radio"

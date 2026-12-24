@@ -26,10 +26,21 @@ export function InstallHome() {
         <p className="study-intro">
           Olhe a <strong>etiqueta embaixo do roteador</strong>: o modelo e a versão precisam ser os da ficha.
         </p>
+        <h2>Com passo a passo</h2>
         <div className="lessons">
-          {devices.map((d) => (
-            <DeviceCard key={d.id} device={d} marked={install[d.id] ?? []} />
-          ))}
+          {devices
+            .filter((d) => d.guide)
+            .map((d) => (
+              <DeviceCard key={d.id} device={d} marked={install[d.id] ?? []} />
+            ))}
+        </div>
+        <h2 className="install-group">Em preparo</h2>
+        <div className="lessons">
+          {devices
+            .filter((d) => !d.guide)
+            .map((d) => (
+              <DeviceCard key={d.id} device={d} marked={[]} />
+            ))}
         </div>
         <section className="challenge install-other">
           <h2>Meu roteador é outro</h2>
@@ -58,9 +69,8 @@ function DeviceCard({ device, marked }: { device: Device; marked: string[] }) {
     <>
       <div className="card-top">
         <span className="card-badge">Instalação: {DIFFICULTY[device.difficulty].toLowerCase()}</span>
-        {!guide && <span className="card-badge">Em preparo</span>}
       </div>
-      <h2>{device.name}</h2>
+      <h3>{device.name}</h3>
       <p className="card-subtitle">Versões: {device.versions}</p>
       <p className="card-blurb">
         {device.summary}
@@ -131,7 +141,9 @@ export function InstallGuide({ device, guide, page }: { device: Device; guide: G
         <a className="btn-ghost" href="#/instalar">
           ← Aparelhos
         </a>
-        <h1>{device.name}</h1>
+        <h1>
+          {device.name} {device.guide && device.versions}
+        </h1>
       </header>
 
       {!device.tested && (
@@ -342,7 +354,7 @@ function BlockView({ block }: { block: Block }) {
         </dl>
       )
     case 'simulator':
-      return <FlashSimulator scene={block.scene} />
+      return <FlashSimulator scene={block.scene} files={block.files} />
   }
 }
 
