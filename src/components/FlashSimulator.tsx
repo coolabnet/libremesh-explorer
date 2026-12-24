@@ -138,8 +138,8 @@ export default function FlashSimulator({ scene, files }: { scene: SimulatorScene
           )}
           {phase === 'interrompido' && (
             <p className="feedback feedback-bad">
-              O firmware ficou pela metade, e o roteador não liga mais direito. Na vida real, seria preciso a
-              recuperação por TFTP. Ainda bem que era treino!
+              O firmware ficou pela metade, e o roteador não liga mais direito. Na vida real, seria preciso
+              recuperá-lo, e nem sempre dá certo. Ainda bem que era treino!
             </p>
           )}
         </div>
