@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getAssessment } from '../challenges'
 import { examSize, passMark, tracks, type Track } from '../courses'
+import { guidedModels } from '../install/devices'
 import type { Lesson } from '../lessons/types'
 import {
   isLessonDone,
@@ -35,9 +36,6 @@ export default function Home({ track }: { track: Track }) {
           <li>Ganhe o certificado</li>
         </ol>
         <div className="hero-links">
-          <a className="hero-glossary" href="#/instalar">
-            🛠️ Instalar no meu roteador
-          </a>
           <a className="hero-glossary" href="#/glossario">
             📖 Glossário de termos
           </a>
@@ -46,6 +44,24 @@ export default function Home({ track }: { track: Track }) {
           </a>
         </div>
       </header>
+
+      <section className="track-panel install-promo">
+        <span className="install-promo-icon" aria-hidden="true">
+          🛠️
+        </span>
+        <div className="track-panel-info">
+          <h2>Instale o LibreMesh no seu roteador</h2>
+          <p>Um passo a passo guiado, com treino antes de mexer no aparelho e ajuda se algo der errado.</p>
+          <ul className="install-models" aria-label="Modelos com passo a passo">
+            {guidedModels.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        </div>
+        <a className="btn btn-primary" href="#/instalar">
+          Escolher meu roteador →
+        </a>
+      </section>
 
       <nav className="section-tabs" aria-label="Trilhas">
         {tracks.map((t) => (
@@ -78,6 +94,20 @@ export default function Home({ track }: { track: Track }) {
           <LessonCard key={lesson.id} lesson={lesson} progress={progress} />
         ))}
         <FinalCard track={track} progress={progress} pending={pending.length} />
+        {track.id === 'libremesh' && (
+          <a className="card" href="#/instalar">
+            <div className="card-top">
+              <span className="card-order">🛠️</span>
+              <span className="card-badge">Na prática</span>
+            </div>
+            <h2>Instale no seu roteador</h2>
+            <p className="card-subtitle">Do firmware de fábrica à rede mesh</p>
+            <p className="card-blurb">
+              Terminou as lições? Ponha em prática: siga o passo a passo e transforme um roteador num nó LibreMesh.
+            </p>
+            <span className="card-cta">Ver os aparelhos →</span>
+          </a>
+        )}
       </section>
 
       <footer className="home-footer">
