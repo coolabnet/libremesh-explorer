@@ -138,7 +138,7 @@ export const networkInterfaces: Lesson = {
           { id: 'babeld', x: 720, y: 460, kind: 'server', label: 'babeld', sub: 'lm_net_wlan0_mesh_babeld_if' },
         ],
         links: [
-          link('l1', 'wlan0mesh', 'batadv', 'mesh-l2', 'batman-adv (L2)'),
+          { ...link('l1', 'wlan0mesh', 'batadv', 'mesh-l2', 'batman-adv (L2)'), radio: false },
           link('l2', 'wlan0mesh', 'babeld', 'babel-l3', 'Babel (L3)'),
         ],
         packets: [
@@ -319,7 +319,7 @@ export const networkInterfaces: Lesson = {
         ],
         links: [
           link('l1', 'phone', 'node', 'wifi', 'wlan0-ap'),
-          link('l2', 'node', 'brlan', 'mesh-l2', 'L2'),
+          { ...link('l2', 'node', 'brlan', 'mesh-l2', 'L2'), radio: false },
           link('l3', 'brlan', 'gw', 'babel-l3', 'Babel → gateway'),
           link('up', 'gw', 'internet', 'uplink'),
         ],
