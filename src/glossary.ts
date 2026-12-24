@@ -1,6 +1,13 @@
 export interface GlossaryTerm {
   term: string
   definition: string
+  /**
+   * formas do termo a marcar no texto das lições; sem isso, vale o próprio termo.
+   * Lista vazia: o termo não é marcado (comum ou ambíguo demais).
+   */
+  match?: string[]
+  /** lições em que a palavra tem outro sentido */
+  notIn?: string[]
 }
 
 export interface GlossaryGroup {
@@ -14,18 +21,22 @@ export const glossary: GlossaryGroup[] = [
     terms: [
       {
         term: 'Rede de computadores',
+        match: [],
         definition: 'Dois ou mais aparelhos trocando informação entre si, com ou sem fio.',
       },
       {
         term: 'Cliente',
+        match: ['cliente', 'clientes'],
         definition: 'O aparelho que pede algo na rede (ex.: o seu celular pedindo uma página).',
       },
       {
         term: 'Servidor',
+        match: ['servidor', 'servidores'],
         definition: 'O aparelho que responde aos pedidos (ex.: onde o site está guardado).',
       },
       {
         term: 'Ponto a ponto (P2P)',
+        match: ['ponto a ponto', 'P2P'],
         definition: 'Aparelhos que se comunicam diretamente, sem um servidor central no meio.',
       },
       {
@@ -38,14 +49,18 @@ export const glossary: GlossaryGroup[] = [
       },
       {
         term: 'Internet',
+        match: [],
         definition: 'A rede mundial de computadores — na prática, uma rede de redes.',
       },
       {
         term: 'Pacote',
+        notIn: ['por-que-libremesh', 'autoconfiguracao', 'interfaces-de-rede'],
+        match: ['pacote', 'pacotes'],
         definition: 'Um pedacinho dos seus dados que viaja sozinho pela rede, com endereço de origem e destino.',
       },
       {
         term: 'Roteador',
+        match: ['roteador', 'roteadores'],
         definition: 'Equipamento que encaminha pacotes entre redes, escolhendo o melhor caminho.',
       },
       {
@@ -54,10 +69,12 @@ export const glossary: GlossaryGroup[] = [
       },
       {
         term: 'Modem',
+        match: ['modem', 'modems'],
         definition: 'Equipamento que converte o sinal do provedor (fibra, cabo, telefone) em rede.',
       },
       {
         term: 'Ponto de acesso (AP)',
+        match: ['ponto de acesso', 'pontos de acesso', 'AP', 'APs'],
         definition: 'O aparelho (ou função) que cria a rede Wi-Fi para os clientes se conectarem.',
       },
       {
@@ -70,6 +87,7 @@ export const glossary: GlossaryGroup[] = [
       },
       {
         term: 'Porta (de rede)',
+        match: ['porta 80', 'porta 443', 'porta 53', 'portas 80, 443 e 53'],
         definition: 'Número que indica com qual serviço de um aparelho se quer falar (ex.: 443 para sites com HTTPS).',
       },
       {
@@ -86,10 +104,12 @@ export const glossary: GlossaryGroup[] = [
       },
       {
         term: 'Wi-Fi (802.11)',
+        match: ['Wi-Fi', '802.11'],
         definition: 'O padrão das redes sem fio que ligam celulares e computadores.',
       },
       {
         term: 'Canal / frequência',
+        match: ['canais', 'frequência'],
         definition: 'A “faixa” do espectro em que o Wi-Fi transmite (2,4 GHz ou 5 GHz).',
       },
     ],
@@ -99,6 +119,7 @@ export const glossary: GlossaryGroup[] = [
     terms: [
       {
         term: 'Firmware',
+        match: ['firmware', 'firmwares'],
         definition:
           'O sistema operacional embutido dentro do roteador. Ele decide tudo o que o aparelho pode fazer.',
       },
@@ -119,10 +140,12 @@ export const glossary: GlossaryGroup[] = [
       },
       {
         term: 'Nó (node)',
+        match: ['nó', 'nós'],
         definition: 'Cada aparelho (roteador) que faz parte da rede mesh.',
       },
       {
         term: 'Rede mesh',
+        match: ['rede mesh', 'redes mesh', 'mesh'],
         definition:
           'Rede em que todos os nós roteiam o tráfego uns dos outros, sem um ponto central.',
       },
@@ -133,15 +156,19 @@ export const glossary: GlossaryGroup[] = [
     terms: [
       {
         term: 'Interface de rede',
+        notIn: ['por-que-libremesh', 'cliente-ate-a-internet'],
+        match: ['interface de rede', 'interfaces de rede', 'interface', 'interfaces'],
         definition:
           'Qualquer “porta” — física ou virtual — por onde os dados entram e saem de um nó.',
       },
       {
         term: 'wlan0 / wlan1',
+        match: ['wlan0', 'wlan1'],
         definition: 'Os rádios Wi-Fi do aparelho (2,4 GHz e 5 GHz, respectivamente).',
       },
       {
         term: 'VAP',
+        match: ['VAP', 'VAPs'],
         definition:
           'Interface virtual do Wi-Fi: o mesmo rádio “fatia” em vários usos ao mesmo tempo (ex.: wlan0-ap e wlan0-mesh).',
       },
@@ -161,10 +188,12 @@ export const glossary: GlossaryGroup[] = [
       },
       {
         term: 'MAC',
+        match: ['MAC', 'MACs'],
         definition: 'O endereço físico único de cada aparelho de rede.',
       },
       {
         term: 'IP',
+        match: ['IP', 'IPs'],
         definition: 'O endereço lógico que identifica um aparelho na rede.',
       },
     ],
@@ -174,11 +203,13 @@ export const glossary: GlossaryGroup[] = [
     terms: [
       {
         term: 'Camada 2 (L2)',
+        match: ['camada 2', 'L2'],
         definition:
           'Nível de enlace: cuida da comunicação entre vizinhos diretos — e, com o batman-adv, da “nuvem” inteira.',
       },
       {
         term: 'Camada 3 (L3)',
+        match: ['camada 3', 'L3'],
         definition:
           'Nível de rede: cuida do roteamento entre redes diferentes (com o Babel).',
       },
@@ -213,6 +244,8 @@ export const glossary: GlossaryGroup[] = [
     terms: [
       {
         term: 'Nuvem (cloud)',
+        notIn: ['fund-internet', 'fund-ip'],
+        match: ['nuvem', 'nuvens'],
         definition:
           'Grupo de nós que compartilham o mesmo SSID e formam uma única LAN na camada 2.',
       },
@@ -222,10 +255,12 @@ export const glossary: GlossaryGroup[] = [
       },
       {
         term: 'Gateway',
-        definition: 'O nó com saída para a internet.',
+        match: ['gateway', 'gateways'],
+        definition: 'O aparelho que serve de saída da rede para a internet.',
       },
       {
         term: 'Lease',
+        match: ['lease', 'leases'],
         definition: 'A concessão de um endereço IP a um cliente, por um tempo.',
       },
     ],
@@ -235,6 +270,7 @@ export const glossary: GlossaryGroup[] = [
     terms: [
       {
         term: 'Zero-config (autoconfiguração)',
+        match: ['zero-config'],
         definition:
           'A capacidade do nó se configurar e se juntar à rede sozinho, ao ser ligado.',
       },
@@ -275,6 +311,7 @@ export const glossary: GlossaryGroup[] = [
       },
       {
         term: 'Voucher',
+        match: ['voucher', 'vouchers'],
         definition:
           'Código de acesso que, quando ativado, libera a internet para um aparelho.',
       },

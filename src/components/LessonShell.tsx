@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { annotate } from '../glossary-match'
 import type { Lesson } from '../lessons/types'
 import { prefersReducedMotion } from '../motion'
 import { useProgress, visitStep } from '../progress'
 import ConnectionScene from './ConnectionScene'
 import FirewallSimulator from './FirewallSimulator'
+import LessonParagraph from './LessonParagraph'
 import NetworkDiagram from './NetworkDiagram'
 import RadioScene from './RadioScene'
 import { TerminalWindow } from './Terminal'
@@ -48,6 +50,17 @@ export default function LessonShell({
   const step = lesson.steps[index]
   const total = lesson.steps.length
 
+  // o texto básico vem antes: um termo já marcado nele não se repete no "Aprofundar"
+  const { basic, advanced } = useMemo(() => {
+    const blocks = step.advanced ?? []
+    const all = annotate([...step.basic, ...blocks.flatMap((b) => b.paragraphs)], lesson.id)
+    const rest = all.slice(step.basic.length)
+    return {
+      basic: all.slice(0, step.basic.length),
+      advanced: blocks.map((b) => ({ title: b.title, paragraphs: rest.splice(0, b.paragraphs.length) })),
+    }
+  }, [lesson.id, step])
+
   const goTo = useCallback(
     (i: number) => {
       setIndex(Math.max(0, Math.min(total - 1, i)))
@@ -68,8 +81,6 @@ export default function LessonShell({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [index, goTo])
-
-  if (!step) return null
 
   return (
     <div className="lesson">
@@ -116,18 +127,18 @@ export default function LessonShell({
 
           <h2 className="step-title">{step.title}</h2>
 
-          <div className="prose">
-            {step.basic.map((p, i) => (
-              <p key={i}>{p}</p>
+          <div className="prose" key={step.id}>
+            {basic.map((p, i) => (
+              <LessonParagraph key={i} segments={p} />
             ))}
           </div>
 
           {depth === 'avancado' &&
-            step.advanced?.map((b) => (
-              <div className="advanced" key={b.title}>
+            advanced.map((b) => (
+              <div className="advanced" key={`${step.id}/${b.title}`}>
                 <h3>{b.title}</h3>
                 {b.paragraphs.map((p, i) => (
-                  <p key={i}>{p}</p>
+                  <LessonParagraph key={i} segments={p} />
                 ))}
               </div>
             ))}
