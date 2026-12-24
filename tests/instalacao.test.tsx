@@ -27,7 +27,7 @@ const texts = (b: Block): string[] => {
   }
 }
 
-describe.each(guides)('passo a passo: $device.name', ({ device, guide }) => {
+describe.each(guides)('passo a passo: $device.id', ({ device, guide }) => {
   const all = [...guide.stages, ...guide.troubles].flatMap((s) => s.blocks.flatMap(texts))
   const keys = guide.stages.flatMap((s) => s.checks.map((c) => checkKey(s, c.id)))
 
@@ -52,6 +52,22 @@ describe.each(guides)('passo a passo: $device.name', ({ device, guide }) => {
     expect(isGuideDone(guide, marked)).toBe(true)
     // desmarcar a primeira conferência fecha tudo o que vem depois
     expect(lastOpenStage(guide, marked.slice(1))).toBe(0)
+  })
+
+  it('cita só os arquivos deste aparelho', () => {
+    const slug = device.id === 'wdr3500' ? 'tl-wdr3500-v1' : device.id
+    const names = all.flatMap((t) => t.match(/[\w-]+-squashfs-[\w-]+\.bin/g) ?? [])
+    expect(names.length).toBeGreaterThan(0)
+    for (const n of names) expect(n.startsWith(`${slug}-squashfs-`), n).toBe(true)
+    const links = all.flatMap((t) => t.match(/firmware-selector[^)]+/g) ?? [])
+    expect(links).toHaveLength(2)
+    for (const l of links) expect(l.endsWith(`id=tplink_${slug}`), l).toBe(true)
+  })
+
+  it('aceita as duas regiões do Archer C7 v2', () => {
+    if (device.id !== 'archer-c7-v2') return
+    const check = guide.stages.flatMap((s) => s.checks).find((c) => c.id === 'factory')
+    expect(check?.text).toMatch(/factory-us\.bin.*factory-eu\.bin/)
   })
 
   it('só aponta para lições que existem', () => {
@@ -80,5 +96,5 @@ describe.each(guides)('passo a passo: $device.name', ({ device, guide }) => {
 it('a lista de aparelhos avisa quais ainda não têm passo a passo', () => {
   const html = renderToString(<InstallHome />)
   for (const d of devices) expect(html).toContain(d.name)
-  expect(html.match(/Em preparo/g)).toHaveLength(devices.length - guides.length)
+  expect(html.match(/O que já sabemos/g)).toHaveLength(devices.length - guides.length)
 })

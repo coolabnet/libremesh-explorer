@@ -13,10 +13,17 @@ export type Block =
   | { kind: 'code'; lines: string[]; label: string }
   | { kind: 'warn'; text: Rich }
   | { kind: 'facts'; rows: [label: string, value: Rich][] }
-  | { kind: 'simulator'; scene: SimulatorScene }
+  | { kind: 'simulator'; scene: SimulatorScene; files: SimulatorFiles }
 
 /** qual firmware está no roteador na hora do treino */
 export type SimulatorScene = 'fabrica' | 'openwrt'
+
+/** arquivos oferecidos no treino; `other` é o de um modelo parecido */
+export interface SimulatorFiles {
+  factory: string
+  sysupgrade: string
+  other: { name: string; file: string }
+}
 
 export interface Check {
   /** guardado no navegador: não renomeie depois de publicado */
