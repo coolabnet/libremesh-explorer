@@ -55,6 +55,7 @@ export const f7Subredes: Lesson = {
         'A máscara de sub-rede diz, exatamente, onde termina a parte da rede e onde começa a do host.',
         'Na máscara 255.255.255.0, os três primeiros grupos (192.168.1) são a rede; o último (.10) é o host.',
         'A forma “/24” é só um jeito mais curto de escrever a mesma máscara (24 bits de rede).',
+        'No diagrama, cada quadradinho é um bit: em verde, os da rede; em laranja, os do host. Compare /24, /16 e /25.',
       ],
       advanced: [
         {
@@ -65,15 +66,7 @@ export const f7Subredes: Lesson = {
           ],
         },
       ],
-      diagram: {
-        nodes: [
-          { id: 'pc', x: 300, y: 260, kind: 'computer', label: 'PC', sub: '192.168.1.10' },
-          { id: 'mask', x: 660, y: 260, kind: 'server', label: 'Máscara', sub: '255.255.255.0 = /24' },
-        ],
-        links: [link('l1', 'pc', 'mask', 'relation', 'marca rede × host')],
-        packets: [],
-      },
-      legend: [{ swatch: 'var(--c-rel)', label: 'a máscara separa rede de host' }],
+      connection: 'mascara',
     },
     {
       id: 'quantos',
@@ -112,7 +105,7 @@ export const f7Subredes: Lesson = {
       basic: [
         'Às vezes não precisamos de 254 endereços — queremos dividir a rede em pedaços menores. É isso que o CIDR permite.',
         'Uma rede /24 pode virar duas /25 (128 endereços cada), quatro /26 (64 cada) e assim por diante.',
-        'No diagrama, a rede original foi dividida em duas metades.',
+        'No diagrama, a mesma faixa de endereços aparece inteira, em duas e em quatro partes. Veja em qual pedaço caem os aparelhos .10 e .150.',
       ],
       advanced: [
         {
@@ -120,26 +113,12 @@ export const f7Subredes: Lesson = {
           paragraphs: [
             'CIDR = Classless Inter-Domain Routing. O número depois da barra (/24, /25…) é o tamanho do prefixo.',
             'Quanto maior o número, menor a rede: /25 tem metade dos endereços de /24.',
+            'Aparelhos em sub-redes diferentes só conversam passando por um roteador.',
           ],
         },
       ],
-      diagram: {
-        nodes: [
-          { id: 'router', x: 450, y: 310, kind: 'node', label: 'Roteador' },
-          { id: 'h1', x: 170, y: 210, kind: 'computer', label: '.10', sub: 'primeira metade' },
-          { id: 'h2', x: 730, y: 210, kind: 'computer', label: '.130', sub: 'segunda metade' },
-        ],
-        links: [
-          link('l1', 'h1', 'router', 'ethernet'),
-          link('l2', 'router', 'h2', 'ethernet'),
-        ],
-        clouds: [
-          { id: 'c1', nodeIds: ['h1'], label: '192.168.1.0/25' },
-          { id: 'c2', nodeIds: ['h2'], label: '192.168.1.128/25' },
-        ],
-        packets: [pkt('p1', ['h1', 'router', 'h2'], 'data', { label: 'entre sub-redes', hopMs: 1000 })],
-      },
-      legend: [{ swatch: 'var(--c-rel)', label: 'duas sub-redes a partir de uma' }],
+      connection: 'divisao',
+      legend: [{ swatch: 'var(--c-data)', label: 'dois aparelhos: .10 e .150' }],
     },
     {
       id: 'na-pratica',

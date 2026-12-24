@@ -1,18 +1,8 @@
 import type { ReactNode } from 'react'
 import type { ConnectionSceneId } from '../lessons/types'
+import { Cables, Mask, Split, Wrapping } from './BasicsScenes'
 import { useNow } from './NetworkDiagram'
-
-// Tela menor que a dos outros diagramas, para o texto continuar legível no celular.
-const W = 600
-const H = 480
-
-function Caption({ children }: { children: string }) {
-  return (
-    <text x={W / 2} y={H - 26} className="conn-caption" textAnchor="middle">
-      {children}
-    </text>
-  )
-}
+import { Caption, H, W } from './SceneCaption'
 
 // ---------------------------------------------------------------- o envelope do pacote
 
@@ -228,6 +218,26 @@ const SCENES: Record<ConnectionSceneId, { label: string; /** instante que melhor
     label: 'Quatro destinos do pacote no firewall: aceitar, descartar, recusar e desviar',
     still: 2200,
     draw: Actions,
+  },
+  camadas: {
+    label: 'Cada camada embrulha a mensagem com seus dados: portas, IPs e MACs; quem recebe desembrulha',
+    still: 3 * 2600,
+    draw: Wrapping,
+  },
+  mascara: {
+    label: 'O IP 192.168.1.10 em bits: com /24, os 24 primeiros são da rede e os 8 últimos são do host',
+    still: 0,
+    draw: Mask,
+  },
+  divisao: {
+    label: 'Uma rede /24 dividida em duas /25 ou quatro /26; os aparelhos .10 e .150 ficam em redes diferentes',
+    still: 3600,
+    draw: Split,
+  },
+  cabos: {
+    label: 'Ordem das cores dos 8 fios: igual nas duas pontas no cabo direto, com laranja e verde trocados no cruzado',
+    still: 6000 + 1200,
+    draw: Cables,
   },
 }
 

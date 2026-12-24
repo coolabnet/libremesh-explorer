@@ -85,8 +85,16 @@ export const f10Cabos: Lesson = {
         'Há dois jeitos de montar o cabo: “direto” (as duas pontas iguais) e “cruzado” (alguns fios trocados de posição).',
         'O direto liga aparelhos diferentes (computador → switch). O cruzado liga aparelhos iguais (computador → computador, sem switch).',
         'Hoje, a maioria dos equipamentos detecta sozinha — mas o conceito continua valendo.',
+        'No diagrama, siga as cores: no cruzado, os pares laranja e verde trocam de lugar.',
       ],
       advanced: [
+        {
+          title: 'Por que trocar os pares?',
+          paragraphs: [
+            'Nas redes de 10 e 100 Mb/s, o computador envia pelos fios 1 e 2 e recebe pelos fios 3 e 6. Entre dois computadores, o envio de um precisa chegar na recepção do outro: é isso que o cruzado faz.',
+            'As duas ordens de cores têm nome: T568B (ponta 1 do diagrama) e T568A. Cabo direto usa a mesma nas duas pontas; cruzado usa uma em cada.',
+          ],
+        },
         {
           title: 'Auto-MDIX',
           paragraphs: [
@@ -94,23 +102,8 @@ export const f10Cabos: Lesson = {
           ],
         },
       ],
-      diagram: {
-        nodes: [
-          { id: 'pc1', x: 150, y: 180, kind: 'computer', label: 'PC' },
-          { id: 'sw', x: 400, y: 180, kind: 'node', label: 'Switch', sub: 'cabo direto' },
-          { id: 'pcA', x: 150, y: 430, kind: 'computer', label: 'PC' },
-          { id: 'pcB', x: 400, y: 430, kind: 'computer', label: 'PC', sub: 'cabo cruzado' },
-        ],
-        links: [
-          link('l1', 'pc1', 'sw', 'ethernet'),
-          link('l2', 'pcA', 'pcB', 'ethernet'),
-        ],
-        packets: [],
-      },
-      legend: [
-        { swatch: 'var(--c-eth)', label: 'direto (aparelhos diferentes)' },
-        { swatch: 'var(--c-eth)', label: 'cruzado (aparelhos iguais)' },
-      ],
+      connection: 'cabos',
+      legend: [{ swatch: 'var(--c-data)', label: 'sinal enviado pelos fios 1 e 2' }],
     },
     {
       id: 'crimpagem',

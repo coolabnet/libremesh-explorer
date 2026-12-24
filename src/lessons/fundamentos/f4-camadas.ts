@@ -16,7 +16,7 @@ export const f4Camadas: Lesson = {
       basic: [
         'Para entender como os dados viajam, os técnicos dividem o trabalho em “camadas”. Cada camada faz uma parte, e as camadas se empilham.',
         'Na hora de enviar, o dado desce a pilha; na hora de receber, sobe de novo. Cada camada só conversa com a vizinha.',
-        'No diagrama, o dado desce por quatro camadas antes de ir para o fio ou para o ar.',
+        'No diagrama, cada camada embrulha a mensagem com os próprios dados, como um envelope dentro de outro. Quem recebe abre um por um.',
       ],
       advanced: [
         {
@@ -24,24 +24,11 @@ export const f4Camadas: Lesson = {
           paragraphs: [
             'O modelo OSI tem 7 camadas; o modelo TCP/IP (o que a internet usa) tem 4. Aqui usamos uma versão simples de 4 camadas.',
             'A ideia é a mesma nos dois: separar responsabilidades para que cada parte seja simples.',
+            'Esse embrulhar em camadas se chama encapsulamento. O embrulho de fora (enlace) é trocado a cada trecho do caminho; o IP de destino continua o mesmo.',
           ],
         },
       ],
-      diagram: {
-        nodes: [
-          { id: 'app', x: 400, y: 110, kind: 'server', label: 'Aplicação', sub: 'HTTP, DNS…' },
-          { id: 'trans', x: 400, y: 240, kind: 'server', label: 'Transporte', sub: 'TCP' },
-          { id: 'net', x: 400, y: 370, kind: 'server', label: 'Rede', sub: 'IP' },
-          { id: 'link', x: 400, y: 500, kind: 'server', label: 'Enlace/Física', sub: 'Wi-Fi, cabo' },
-        ],
-        links: [
-          link('l1', 'app', 'trans', 'relation'),
-          link('l2', 'trans', 'net', 'relation'),
-          link('l3', 'net', 'link', 'relation'),
-        ],
-        packets: [pkt('p1', ['app', 'trans', 'net', 'link'], 'data', { label: 'dados descendo', hopMs: 900 })],
-      },
-      legend: [{ swatch: 'var(--c-rel)', label: 'o dado passa de camada em camada' }],
+      connection: 'camadas',
     },
     {
       id: 'aplicacao',

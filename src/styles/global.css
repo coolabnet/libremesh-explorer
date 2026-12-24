@@ -777,6 +777,68 @@ h3 {
   stroke-width: 3.4;
 }
 
+.conn-layer {
+  stroke: var(--node-stroke);
+  stroke-width: 1.6;
+}
+
+.conn-layer.conn-box-on {
+  stroke: var(--accent);
+  stroke-width: 3.4;
+}
+
+.conn-layer-0 {
+  fill: var(--node-bg);
+}
+
+.conn-layer-1 {
+  fill: color-mix(in srgb, var(--c-data) 16%, var(--node-bg));
+}
+
+.conn-layer-2 {
+  fill: color-mix(in srgb, var(--c-l3) 18%, var(--node-bg));
+}
+
+.conn-layer-3 {
+  fill: color-mix(in srgb, var(--c-up) 20%, var(--node-bg));
+}
+
+.conn-halo {
+  paint-order: stroke;
+  stroke: var(--diagram-bg);
+  stroke-width: 6px;
+}
+
+.bit-net {
+  fill: #12b76a;
+}
+
+.bit-host {
+  fill: #f59e0b;
+}
+
+.bit-text {
+  fill: #10201a;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.wire,
+.wire-edge {
+  stroke-width: 7;
+}
+
+.wire-edge {
+  stroke: var(--c-eth);
+  stroke-width: 10;
+}
+
+.wire-signal {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+}
+
 .conn-frame,
 .conn-life {
   fill: none;
