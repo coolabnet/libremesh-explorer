@@ -30,6 +30,7 @@ certificado é de estudo autodidata e **não é verificável** por terceiros.
 ```bash
 pnpm install
 pnpm dev      # servidor de desenvolvimento
+pnpm test     # testes do conteúdo, do firewall e dos diagramas
 pnpm build    # build de produção (dist/)
 pnpm preview  # serve o build de produção
 ```
@@ -74,6 +75,9 @@ src/
 3. Escreva os desafios em `src/challenges/`, usando o `id` da lição como chave. Sem desafios, a lição
    nunca é concluída e a prova da trilha fica bloqueada.
 
+Depois, rode `pnpm test`. Ao criar desafios, use `pnpm test -u` para registrar os ids novos e, se for um
+desafio de terminal, inclua uma resposta certa em `tests/conteudo.test.ts`.
+
 Nos quizzes, a **primeira opção é a correta** (a ordem é embaralhada na tela). Não renomeie o `id` de um
 desafio já publicado: o progresso salvo depende dele.
 
@@ -83,7 +87,7 @@ Cada passo (`LessonStep`) tem texto básico, texto de aprofundamento opcional e 
 ## Deploy no GitHub Pages
 
 O deploy é feito via GitHub Actions (`.github/workflows/deploy.yml`): a cada `push` na branch
-`main`, ele instala as dependências, roda `pnpm build` e publica a pasta `dist`.
+`main`, ele instala as dependências, roda `pnpm test` e `pnpm build` e publica a pasta `dist`.
 
 No repositório, configure uma única vez em **Settings → Pages**:
 
