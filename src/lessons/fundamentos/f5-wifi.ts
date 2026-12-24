@@ -1,5 +1,4 @@
 import type { Lesson } from '../types'
-import { link, pkt } from './helpers'
 
 export const f5Wifi: Lesson = {
   id: 'fund-wifi',
@@ -16,7 +15,7 @@ export const f5Wifi: Lesson = {
       basic: [
         'No Wi-Fi, os dados viajam por ondas de rádio — como o rádio e a TV — em vez de um cabo.',
         '“Wi-Fi” é o nome popular do padrão técnico 802.11, que define como essas ondas carregam os dados.',
-        'No diagrama, os aparelhos conversam com o ponto de acesso pelo ar.',
+        'No diagrama, cada anel é uma onda saindo da antena. Ela se espalha para todos os lados e enfraquece no caminho: veja as barrinhas de sinal de cada aparelho.',
       ],
       advanced: [
         {
@@ -27,22 +26,42 @@ export const f5Wifi: Lesson = {
           ],
         },
       ],
-      diagram: {
-        nodes: [
-          { id: 'ap', x: 430, y: 300, kind: 'node', label: 'Ponto de acesso', emphasis: true },
-          { id: 'phone', x: 130, y: 180, kind: 'phone', label: 'Celular' },
-          { id: 'note', x: 130, y: 430, kind: 'computer', label: 'Notebook' },
-        ],
-        links: [
-          link('l1', 'phone', 'ap', 'wifi'),
-          link('l2', 'note', 'ap', 'wifi'),
-        ],
-        packets: [
-          pkt('p1', ['phone', 'ap'], 'data', { label: 'ondas', hopMs: 900 }),
-          pkt('p2', ['note', 'ap'], 'data', { label: 'ondas', hopMs: 900, offsetMs: 1200 }),
-        ],
-      },
+      radio: 'propagacao',
       legend: [{ swatch: 'var(--c-wifi)', label: 'dados por ondas de rádio' }],
+    },
+    {
+      id: 'caminho-do-sinal',
+      title: 'O caminho completo do sinal',
+      basic: [
+        'Toda telecomunicação — rádio, TV, celular, Wi-Fi — segue o mesmo caminho: um transmissor, um canal e um receptor.',
+        'No transmissor, o codificador transforma a mensagem em bits, o modulador grava esses bits numa onda e o amplificador dá força para a antena lançá-la no ar.',
+        'O canal é o meio por onde a onda passa. Nele, ela enfraquece e se mistura com ruído.',
+        'O receptor desfaz tudo na ordem inversa: reforça a onda, o demodulador recupera os bits e o decodificador devolve a mensagem.',
+      ],
+      advanced: [
+        {
+          title: 'Como o receptor corrige erros',
+          paragraphs: [
+            'O codificador também acrescenta bits extras, calculados a partir da mensagem. Com eles, o decodificador descobre e corrige bits que o ruído trocou.',
+            'Se houver erros demais, o pacote é descartado e o aparelho transmite de novo.',
+          ],
+        },
+        {
+          title: 'A modulação do Wi-Fi',
+          paragraphs: [
+            'O diagrama usa a forma mais simples: onda alta é 1, onda baixa é 0. O Wi-Fi moderno varia a altura e a fase da onda ao mesmo tempo (QAM), e divide o canal em muitas ondas paralelas (OFDM).',
+            'Com sinal bom, cada onda carrega mais bits. Com sinal ruim, o rádio troca para uma modulação mais simples e resistente: por isso a internet fica lenta longe do roteador.',
+          ],
+        },
+        {
+          title: 'Transmissor e receptor no mesmo aparelho',
+          paragraphs: [
+            'O celular e o ponto de acesso têm as duas partes, porque ambos enviam e recebem. Esse conjunto se chama transceptor.',
+          ],
+        },
+      ],
+      radio: 'caminho-do-sinal',
+      legend: [{ swatch: 'var(--c-wifi)', label: 'a onda que carrega os bits' }, { swatch: '#dc2626', label: 'ruído que atrapalha' }],
     },
     {
       id: 'ponto-de-acesso',
@@ -50,7 +69,7 @@ export const f5Wifi: Lesson = {
       basic: [
         'O ponto de acesso (AP) é o aparelho que cria a rede sem fio: ele “anuncia” o nome da rede (o SSID) e os aparelhos se conectam a ele.',
         'Em casa, o AP geralmente está dentro do roteador — é ele que faz o seu celular “achar” o Wi-Fi.',
-        'No diagrama, o AP é o centro, e os aparelhos falam com ele.',
+        'O ar é compartilhado: no mesmo canal, um aparelho transmite de cada vez. No diagrama, acompanhe de quem saem as ondas.',
       ],
       advanced: [
         {
@@ -60,21 +79,8 @@ export const f5Wifi: Lesson = {
           ],
         },
       ],
-      diagram: {
-        nodes: [
-          { id: 'ap', x: 430, y: 300, kind: 'node', label: 'AP', sub: 'anuncia “RedeLivre”', emphasis: true },
-          { id: 'phone', x: 130, y: 150, kind: 'phone', label: 'Celular' },
-          { id: 'tablet', x: 130, y: 320, kind: 'phone', label: 'Tablet' },
-          { id: 'note', x: 130, y: 480, kind: 'computer', label: 'Notebook' },
-        ],
-        links: [
-          link('l1', 'phone', 'ap', 'wifi'),
-          link('l2', 'tablet', 'ap', 'wifi'),
-          link('l3', 'note', 'ap', 'wifi'),
-        ],
-        packets: [pkt('p1', ['note', 'ap', 'phone'], 'data', { label: 'dados', hopMs: 1000 })],
-      },
-      legend: [{ swatch: 'var(--c-wifi)', label: 'todos os clientes falam com o AP' }],
+      radio: 'ponto-de-acesso',
+      legend: [{ swatch: 'var(--c-wifi)', label: 'o AP transmite' }, { swatch: 'var(--c-data)', label: 'um aparelho transmite' }],
     },
     {
       id: 'frequencias',
@@ -82,7 +88,7 @@ export const f5Wifi: Lesson = {
       basic: [
         'O Wi-Fi usa duas faixas de frequência: 2,4 GHz e 5 GHz.',
         'O 2,4 GHz alcança mais longe e atravessa melhor as paredes, mas é mais lento e mais “cheio” (muita coisa usa).',
-        'O 5 GHz é mais rápido, porém alcança menos. No diagrama, compare os dois.',
+        'O 5 GHz é mais rápido, porém alcança menos. No diagrama, compare o tamanho das ondas e a força com que cada uma passa pela parede.',
       ],
       advanced: [
         {
@@ -92,23 +98,8 @@ export const f5Wifi: Lesson = {
           ],
         },
       ],
-      diagram: {
-        nodes: [
-          { id: 'ap24', x: 300, y: 200, kind: 'node', label: '2,4 GHz', sub: 'alcança longe' },
-          { id: 'cl24', x: 120, y: 200, kind: 'phone', label: 'Celular', sub: 'longe' },
-          { id: 'ap5', x: 300, y: 440, kind: 'node', label: '5 GHz', sub: 'mais rápido' },
-          { id: 'cl5', x: 120, y: 440, kind: 'computer', label: 'Notebook', sub: 'perto' },
-        ],
-        links: [
-          link('l1', 'cl24', 'ap24', 'wifi'),
-          link('l2', 'cl5', 'ap5', 'wifi'),
-        ],
-        packets: [
-          pkt('p1', ['cl24', 'ap24'], 'data', { label: 'dados', hopMs: 900 }),
-          pkt('p2', ['cl5', 'ap5'], 'data', { label: 'dados', hopMs: 900, offsetMs: 1100 }),
-        ],
-      },
-      legend: [{ swatch: 'var(--c-wifi)', label: 'duas faixas, dois comportamentos' }],
+      radio: 'faixas',
+      legend: [{ swatch: 'var(--c-wifi)', label: 'onda de 2,4 GHz' }, { swatch: 'var(--c-l3)', label: 'onda de 5 GHz' }],
     },
     {
       id: 'seguranca',
@@ -116,7 +107,7 @@ export const f5Wifi: Lesson = {
       basic: [
         'Sem proteção, qualquer um por perto poderia entrar na sua rede ou bisbilhotar os dados que passam pelo ar.',
         'Por isso o Wi-Fi usa criptografia com senha: os padrões WPA2 e WPA3 embaralham os dados, e só quem tem a senha consegue entrar.',
-        'No diagrama, o celular só se conecta depois de “apresentar” a senha.',
+        'No diagrama, a onda do celular chega também a um curioso. Sem a senha, ele só recebe dados embaralhados.',
       ],
       advanced: [
         {
@@ -126,15 +117,8 @@ export const f5Wifi: Lesson = {
           ],
         },
       ],
-      diagram: {
-        nodes: [
-          { id: 'ap', x: 460, y: 300, kind: 'node', label: 'AP', sub: 'protegido (WPA)', emphasis: true },
-          { id: 'phone', x: 160, y: 300, kind: 'phone', label: 'Celular', sub: 'digita a senha' },
-        ],
-        links: [link('l1', 'phone', 'ap', 'wifi', 'senha')],
-        packets: [pkt('p1', ['phone', 'ap'], 'data', { label: 'conexão segura', hopMs: 1000 })],
-      },
-      legend: [{ swatch: 'var(--c-wifi)', label: 'conexão com criptografia (WPA)' }],
+      radio: 'senha',
+      legend: [{ swatch: 'var(--c-wifi)', label: 'dados criptografados (WPA) pelo ar' }],
     },
   ],
 }

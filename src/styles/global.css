@@ -582,6 +582,159 @@ h3 {
   animation: dashflow 1.2s linear infinite;
 }
 
+.radio-link {
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.radio-axis {
+  stroke-width: 1.2;
+  opacity: 0.3;
+}
+
+.sine {
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linejoin: round;
+}
+
+.scene-axis {
+  stroke: var(--node-stroke);
+  stroke-dasharray: 4 6;
+}
+
+.ruler {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+}
+
+.scene-note {
+  fill: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.scene-caption {
+  fill: var(--bg-elevated);
+  stroke: var(--border);
+}
+
+.wall {
+  fill: #c2714f;
+}
+
+.brick-lines {
+  fill: none;
+  stroke: var(--diagram-bg);
+  stroke-width: 1.6;
+}
+
+.chain-frame {
+  fill: none;
+  stroke: var(--node-stroke);
+  stroke-width: 1.6;
+  stroke-dasharray: 6 6;
+}
+
+.chain-frame-label {
+  fill: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chain-block {
+  fill: var(--node-bg);
+  stroke: var(--node-stroke);
+  stroke-width: 1.6;
+}
+
+.chain-block-on {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.chain-title {
+  fill: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.chain-title-on {
+  fill: var(--accent-strong);
+}
+
+.chain-letter,
+.chain-bits {
+  fill: var(--c-data);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.chain-letter {
+  font-size: 34px;
+}
+
+.chain-wave,
+.chain-antenna,
+.chain-arrow,
+.chain-noise {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.chain-wave {
+  stroke: var(--c-wifi);
+}
+
+.chain-antenna {
+  stroke: var(--node-ink);
+}
+
+.chain-arrow {
+  stroke: var(--node-stroke);
+  stroke-width: 2.6;
+}
+
+.chain-arrow-on {
+  stroke: var(--accent);
+}
+
+.chain-noise {
+  stroke: #dc2626;
+}
+
+.signal-bar {
+  fill: var(--node-stroke);
+}
+
+.signal-on {
+  fill: var(--accent);
+}
+
+.bubble {
+  fill: var(--bg-elevated);
+  stroke-width: 2;
+}
+
+.bubble-ok {
+  stroke: var(--accent);
+}
+
+.bubble-bad {
+  stroke: #dc2626;
+}
+
+.bubble-text {
+  fill: var(--text);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .packet {
   stroke: var(--diagram-bg);
   stroke-width: 2;

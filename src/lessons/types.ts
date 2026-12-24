@@ -33,6 +33,8 @@ export interface LinkSpec {
   kind: LinkKind
   /** rótulo opcional mostrado no meio do enlace */
   label?: string
+  /** desenha como ondas de rádio; padrão: sim para wifi e mesh-l2 */
+  radio?: boolean
   /** força o enlace a ficar "animado" (fluxo) mesmo sem pacote */
   flow?: boolean
 }
@@ -68,6 +70,9 @@ export interface DiagramSpec {
   clouds?: CloudSpec[]
 }
 
+/** cena de ondas de rádio, desenhada em RadioScene.tsx */
+export type RadioSceneId = 'propagacao' | 'caminho-do-sinal' | 'ponto-de-acesso' | 'faixas' | 'senha'
+
 /** simulador de regras de firewall; a primeira origem e o primeiro pacote já vêm escolhidos */
 export interface FirewallSpec {
   sources: SourceId[]
@@ -92,8 +97,9 @@ export interface LessonStep {
   basic: string[]
   /** aprofundamento técnico, opcional */
   advanced?: AdvancedBlock[]
-  /** o passo mostra o diagrama ou, no lugar dele, o simulador de firewall */
+  /** o passo mostra um destes: diagrama, cena de rádio ou simulador de firewall */
   diagram?: DiagramSpec
+  radio?: RadioSceneId
   firewall?: FirewallSpec
   legend?: LegendItem[]
   /** terminal simulado embutido, opcional */

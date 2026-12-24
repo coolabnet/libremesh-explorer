@@ -3,6 +3,7 @@ import type { Lesson } from '../lessons/types'
 import { useProgress, visitStep } from '../progress'
 import FirewallSimulator from './FirewallSimulator'
 import NetworkDiagram from './NetworkDiagram'
+import RadioScene from './RadioScene'
 import { TerminalWindow } from './Terminal'
 
 type Depth = 'basico' | 'avancado'
@@ -142,6 +143,7 @@ export default function LessonShell({
 
         <section className="stage">
           {step.firewall && <FirewallSimulator key={step.id} spec={step.firewall} playing={playing} />}
+          {step.radio && <RadioScene key={step.id} scene={step.radio} playing={playing} />}
           {step.diagram && <NetworkDiagram key={step.id} diagram={step.diagram} playing={playing} />}
         </section>
       </main>

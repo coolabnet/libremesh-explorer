@@ -55,6 +55,7 @@ src/
     client-to-internet.ts    # lição 1: "Do cliente à internet"
   components/
     NetworkDiagram.tsx       # motor de diagrama SVG animado
+    RadioScene.tsx           # cenas de ondas de rádio da lição de Wi-Fi
     LessonShell.tsx          # página da lição (stepper + narrativa)
     Home.tsx                 # página inicial (trilhas e progresso)
     FirewallSimulator.tsx    # simulador regra por regra (lição do Pirania)

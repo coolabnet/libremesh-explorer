@@ -83,7 +83,7 @@ function pointAt(geo: RouteGeometry, d: number): Pt {
 
 // ---------------------------------------------------------------- animação
 
-function useNow(playing: boolean): number {
+export function useNow(playing: boolean): number {
   const [now, setNow] = useState(0)
   const raf = useRef<number>(0)
   const last = useRef<number>(0)
@@ -239,7 +239,7 @@ function RouterNode({ node }: { node: NodeSpec }) {
   )
 }
 
-function DiagramNode({ node }: { node: NodeSpec }) {
+export function DiagramNode({ node }: { node: NodeSpec }) {
   if (node.kind === 'router') return <RouterNode node={node} />
   return (
     <g transform={`translate(${node.x}, ${node.y})`}>
@@ -280,6 +280,63 @@ function Cloud({ cloud, byId }: { cloud: CloudSpec; byId: Map<string, NodeSpec> 
       <text x={x + 14 + pillW / 2} y={y + 4} className="cloud-label" textAnchor="middle">
         {cloud.label}
       </text>
+    </g>
+  )
+}
+
+// ---------------------------------------------------------------- enlace de rádio
+
+const WAVE_GAP = 20
+const WAVE_SPEED = 0.045 // px por ms
+
+/** ponto de onde a onda sai: no roteador grande, a antena mais próxima do outro lado */
+function antenna(n: NodeSpec, other: NodeSpec): Pt {
+  if (n.kind !== 'router') return { x: n.x, y: n.y }
+  return { x: n.x + (other.x < n.x ? -52 : 52), y: n.y - 68 }
+}
+
+/** frentes de onda ")))" que saem de quem transmite e perdem força no caminho */
+function RadioLink({
+  from,
+  to,
+  kind,
+  active,
+  now,
+}: {
+  from: NodeSpec
+  to: NodeSpec
+  kind: LinkKind
+  active: boolean
+  now: number
+}) {
+  const a = antenna(from, to)
+  const b = antenna(to, from)
+  const start = from.kind === 'router' ? 8 : 32
+  const end = dist(a, b) - (to.kind === 'router' ? 8 : 32)
+  const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
+  const shift = active ? (now * WAVE_SPEED) % WAVE_GAP : WAVE_GAP / 2
+  const fronts = []
+  for (let s = start + shift; s < end; s += WAVE_GAP) {
+    const t = (s - start) / (end - start)
+    const h = 7 + 11 * t
+    // surge e some aos poucos nas pontas, para o movimento não "piscar"
+    const edge = Math.min(1, (s - start) / 14, (end - s) / 14)
+    fronts.push(
+      <path
+        key={Math.round((s - shift) / WAVE_GAP)}
+        d={`M ${s - h * 0.45} ${-h} Q ${s + h * 0.45} 0 ${s - h * 0.45} ${h}`}
+        opacity={edge * (1 - 0.5 * t) * (active ? 1 : 0.55)}
+      />,
+    )
+  }
+  return (
+    <g
+      transform={`translate(${a.x}, ${a.y}) rotate(${angle})`}
+      style={{ stroke: LINK_COLOR[kind] }}
+      className="radio-link"
+    >
+      <line x1={0} y1={0} x2={dist(a, b)} y2={0} className="radio-axis" />
+      {fronts}
     </g>
   )
 }
@@ -408,6 +465,21 @@ export default function NetworkDiagram({
           l.flow === true ||
           activeLinks.has(`${l.from}|${l.to}`) ||
           activeLinks.has(`${l.to}|${l.from}`)
+        if (l.radio ?? (l.kind === 'wifi' || l.kind === 'mesh-l2')) {
+          // a onda anda no sentido do pacote
+          const reverse =
+            activeLinks.has(`${l.to}|${l.from}`) && !activeLinks.has(`${l.from}|${l.to}`)
+          return (
+            <RadioLink
+              key={l.id}
+              from={reverse ? to : from}
+              to={reverse ? from : to}
+              kind={l.kind}
+              active={active}
+              now={now}
+            />
+          )
+        }
         return (
           <LinkLine
             key={l.id}
