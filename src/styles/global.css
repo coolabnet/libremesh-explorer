@@ -582,6 +582,35 @@ h3 {
   animation: dashflow 1.2s linear infinite;
 }
 
+/* tela estreita: desenho em pé, com letra maior em relação à largura */
+.diagram-narrow {
+  max-width: 400px;
+}
+
+.diagram-narrow .node-label,
+.diagram-narrow .node-sub,
+.diagram-narrow .scene-note {
+  paint-order: stroke;
+  stroke: var(--diagram-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.diagram-narrow .node-label {
+  font-size: 14px;
+}
+
+.diagram-narrow .cloud-label {
+  font-size: 12px;
+}
+
+.diagram-narrow .conn-label,
+.diagram-narrow .conn-code,
+.diagram-narrow .conn-title,
+.diagram-narrow .conn-caption {
+  font-size: 20px;
+}
+
 .radio-link {
   fill: none;
   stroke-width: 2.8;

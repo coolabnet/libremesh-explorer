@@ -16,7 +16,7 @@ export const f7Subredes: Lesson = {
       basic: [
         'Todo endereço IP tem duas partes: a parte da “rede” (onde você está) e a parte do “host” (quem você é dentro dela).',
         'Aparelhos na mesma rede compartilham a mesma parte de rede — e só mudam a parte do host.',
-        'No diagrama, os aparelhos da rede da esquerda compartilham o prefixo 192.168.1; os da direita, o 192.168.2.',
+        'No diagrama, cada caixa é uma rede: os aparelhos de uma compartilham o prefixo 192.168.1; os da outra, o 192.168.2.',
       ],
       advanced: [
         {

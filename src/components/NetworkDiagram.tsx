@@ -8,6 +8,7 @@ import type {
   PacketKind,
   PacketSpec,
 } from '../lessons/types'
+import { clampText, narrowLayout, nodeBox, NARROW_WIDTH, textWidth, type PlacedNode } from '../diagram-layout'
 
 // ---------------------------------------------------------------- cores
 
@@ -175,6 +176,29 @@ function NodeGlyph({ kind }: { kind: NodeKind }) {
 
 // ---------------------------------------------------------------- nó
 
+/** nome e detalhe do nó; na tela estreita, quebrados em linhas */
+function NodeText({ node, y }: { node: NodeSpec | PlacedNode; y: number }) {
+  const placed = 'labelLines' in node ? node : null
+  const labels = placed?.labelLines ?? [node.label]
+  const subs = placed?.subLines ?? (node.sub ? [node.sub] : [])
+  const x = placed?.textDx ?? 0
+  const line = placed ? 15 : 16
+  return (
+    <>
+      {labels.map((text, i) => (
+        <text key={`l${i}`} x={x} y={y + i * line} className="node-label" textAnchor="middle">
+          {text}
+        </text>
+      ))}
+      {subs.map((text, i) => (
+        <text key={`s${i}`} x={x} y={y + (labels.length + i) * line} className="node-sub" textAnchor="middle">
+          {text}
+        </text>
+      ))}
+    </>
+  )
+}
+
 function RouterNode({ node }: { node: NodeSpec }) {
   const W = 176
   const H = 64
@@ -229,14 +253,7 @@ function RouterNode({ node }: { node: NodeSpec }) {
           </g>
         )
       })}
-      <text y={64} className="node-label" textAnchor="middle">
-        {node.label}
-      </text>
-      {node.sub && (
-        <text y={80} className="node-sub" textAnchor="middle">
-          {node.sub}
-        </text>
-      )}
+      <NodeText node={node} y={64} />
     </g>
   )
 }
@@ -248,19 +265,32 @@ export function DiagramNode({ node }: { node: NodeSpec }) {
       {node.emphasis && <circle r={30} className="node-pulse" />}
       <circle r={24} className="node-badge" />
       <NodeGlyph kind={node.kind} />
-      <text y={40} className="node-label" textAnchor="middle">
-        {node.label}
-      </text>
-      {node.sub && (
-        <text y={56} className="node-sub" textAnchor="middle">
-          {node.sub}
-        </text>
-      )}
+      <NodeText node={node} y={40} />
     </g>
   )
 }
 
 // ---------------------------------------------------------------- nuvem
+
+function NarrowCloud({ cloud, nodes }: { cloud: CloudSpec; nodes: PlacedNode[] }) {
+  const boxes = nodes.filter((n) => cloud.nodeIds.includes(n.id)).map(nodeBox)
+  const x = Math.max(3, Math.min(...boxes.map((b) => b.left)) - 10)
+  const right = Math.min(NARROW_WIDTH - 3, Math.max(...boxes.map((b) => b.right)) + 10)
+  const y = Math.min(...boxes.map((b) => b.top)) - 22
+  const bottom = Math.max(...boxes.map((b) => b.bottom)) + 8
+  const pillW = Math.min(NARROW_WIDTH - 8, textWidth(cloud.label, 12) + 16)
+  const cx = (x + right) / 2
+  const px = cx + clampText(cx, pillW)
+  return (
+    <g>
+      <rect x={x} y={y} width={right - x} height={bottom - y} rx={18} className="cloud-box" />
+      <rect x={px - pillW / 2} y={y - 11} width={pillW} height={22} rx={11} className="cloud-label-pill" />
+      <text x={px} y={y + 4} className="cloud-label" textAnchor="middle">
+        {cloud.label}
+      </text>
+    </g>
+  )
+}
 
 function Cloud({ cloud, byId }: { cloud: CloudSpec; byId: Map<string, NodeSpec> }) {
   const xs = cloud.nodeIds.map((id) => byId.get(id)?.x ?? 0)
@@ -386,13 +416,14 @@ function LinkLine({
 
 // ---------------------------------------------------------------- pacote
 
-function PacketDot({ packet, pos }: { packet: PacketSpec; pos: Pt }) {
+function PacketDot({ packet, pos, narrow }: { packet: PacketSpec; pos: Pt; narrow: boolean }) {
+  const dx = narrow ? clampText(pos.x, textWidth(packet.label ?? '', 13)) : 0
   const color = packet.color ?? PACKET_COLOR[packet.kind]
   return (
     <g transform={`translate(${pos.x}, ${pos.y})`}>
       <circle r={7} style={{ fill: color }} className="packet" />
       {packet.label && (
-        <text x={0} y={-14} className="packet-label" textAnchor="middle">
+        <text x={dx} y={-14} className="packet-label" textAnchor="middle">
           {packet.label}
         </text>
       )}
@@ -405,17 +436,24 @@ function PacketDot({ packet, pos }: { packet: PacketSpec; pos: Pt }) {
 export default function NetworkDiagram({
   diagram,
   playing,
+  narrow,
 }: {
   diagram: DiagramSpec
   playing: boolean
+  /** tela estreita: layout vertical, com texto legível */
+  narrow: boolean
 }) {
   const now = useNow(playing)
 
-  const byId = useMemo(() => {
-    const m = new Map<string, NodeSpec>()
-    diagram.nodes.forEach((n) => m.set(n.id, n))
-    return m
-  }, [diagram.nodes])
+  const placed = useMemo(
+    () => (narrow ? narrowLayout(diagram.nodes, diagram.clouds) : null),
+    [diagram, narrow],
+  )
+  const nodes: NodeSpec[] = placed?.nodes ?? diagram.nodes
+  const width = placed ? NARROW_WIDTH : 1000
+  const height = placed?.height ?? 640
+
+  const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes])
 
   // enlaces ativos = usados por algum pacote (para o efeito de fluxo)
   const activeLinks = useMemo(() => {
@@ -441,8 +479,8 @@ export default function NetworkDiagram({
 
   return (
     <svg
-      viewBox="0 0 1000 640"
-      className="diagram"
+      viewBox={`0 0 ${width} ${height}`}
+      className={narrow ? 'diagram diagram-narrow' : 'diagram'}
       role="img"
       aria-label="Diagrama animado da rede mesh"
     >
@@ -452,12 +490,16 @@ export default function NetworkDiagram({
         </pattern>
       </defs>
 
-      <rect width="1000" height="640" className="diagram-bg" />
-      <rect width="1000" height="640" fill="url(#dots)" />
+      <rect width={width} height={height} className="diagram-bg" />
+      <rect width={width} height={height} fill="url(#dots)" />
 
-      {diagram.clouds?.map((c) => (
-        <Cloud key={c.id} cloud={c} byId={byId} />
-      ))}
+      {diagram.clouds?.map((c) =>
+        placed ? (
+          <NarrowCloud key={c.id} cloud={c} nodes={placed.nodes} />
+        ) : (
+          <Cloud key={c.id} cloud={c} byId={byId} />
+        ),
+      )}
 
       {diagram.links.map((l) => {
         const from = byId.get(l.from)
@@ -493,12 +535,12 @@ export default function NetworkDiagram({
         )
       })}
 
-      {diagram.nodes.map((n) => (
+      {nodes.map((n) => (
         <DiagramNode key={n.id} node={n} />
       ))}
 
       {diagram.packets.map((p, i) => (
-        <PacketDot key={p.id} packet={p} pos={positions[i]} />
+        <PacketDot key={p.id} packet={p} pos={positions[i]} narrow={narrow} />
       ))}
     </svg>
   )

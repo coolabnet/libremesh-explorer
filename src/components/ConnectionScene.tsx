@@ -160,7 +160,7 @@ function Actions({ now }: { now: number }) {
   const TURN = 3200
   const active = Math.floor(now / TURN) % ACTIONS.length
   const t = Math.min(1, (now % TURN) / 2200)
-  const wall = 200
+  const wall = 150
   return (
     <>
       {ACTIONS.map((a, i) => {
@@ -172,23 +172,23 @@ function Actions({ now }: { now: number }) {
         let x = 36 + (wall - 46) * reach
         let dy = 0
         let opacity = 1
-        if (a.name === 'accept') x += 170 * after
+        if (a.name === 'accept') x += 150 * after
         if (a.name === 'drop') opacity = 1 - after
         if (a.name === 'reject') x -= (wall - 46) * after
         if (a.name === 'redirect') {
-          x += 170 * after
+          x += 150 * after
           dy = 26 * after
         }
         return (
           <g key={a.name} opacity={on ? 1 : 0.5}>
             <line x1={36} y1={y} x2={wall - 10} y2={y} className="conn-line" />
-            {a.name === 'accept' && <line x1={wall + 10} y1={y} x2={360} y2={y} className="conn-line" />}
-            {a.name === 'redirect' && <line x1={wall - 10} y1={y} x2={360} y2={y + 26} className="conn-line" />}
+            {a.name === 'accept' && <line x1={wall + 10} y1={y} x2={300} y2={y} className="conn-line" />}
+            {a.name === 'redirect' && <line x1={wall - 10} y1={y} x2={300} y2={y + 26} className="conn-line" />}
             <rect x={wall - 9} y={y - 36} width={18} height={72} rx={4} className="conn-wall" />
-            <text x={378} y={y - 6} className="conn-title">
+            <text x={316} y={y - 6} className="conn-title">
               {a.name} <tspan className="conn-label">({a.title})</tspan>
             </text>
-            <text x={378} y={y + 18} className="conn-label">
+            <text x={316} y={y + 18} className="conn-label">
               {a.result}
             </text>
             {on && (
@@ -227,11 +227,19 @@ const SCENES: Record<ConnectionSceneId, { label: string; draw: (p: { now: number
   },
 }
 
-export default function ConnectionScene({ scene, playing }: { scene: ConnectionSceneId; playing: boolean }) {
+export default function ConnectionScene({
+  scene,
+  playing,
+  narrow,
+}: {
+  scene: ConnectionSceneId
+  playing: boolean
+  narrow: boolean
+}) {
   const now = useNow(playing)
   const { label, draw: Scene } = SCENES[scene]
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="diagram conn" role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${W} ${H}`} className={narrow ? 'diagram diagram-narrow' : 'diagram'} role="img" aria-label={label}>
       <rect width={W} height={H} className="diagram-bg" />
       <Scene now={now} />
     </svg>
