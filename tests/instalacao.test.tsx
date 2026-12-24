@@ -8,6 +8,7 @@ import { tracks } from '../src/courses'
 // progress.ts escuta o navegador ao carregar
 vi.stubGlobal('window', { addEventListener: () => {} })
 const { InstallGuide, InstallHome } = await import('../src/components/Install')
+const { default: Home } = await import('../src/components/Home')
 
 const guides = devices.flatMap((d) => (d.guide ? [{ device: d, guide: d.guide }] : []))
 const texts = (b: Block): string[] => {
@@ -107,6 +108,13 @@ describe.each(guides)('passo a passo: $device.id', ({ device, guide }) => {
     expect(screen).toContain(guide.stages[0].goal)
     expect(screen).not.toContain(guide.stages[3].goal)
   })
+})
+
+it('a página inicial destaca a instalação e os modelos com passo a passo', () => {
+  const html = renderToString(<Home track={tracks[0]} />)
+  expect(html).toContain('Instale o LibreMesh no seu roteador')
+  expect(html.match(/href="#\/instalar"/g)).toHaveLength(2)
+  for (const { device } of guides) expect(html).toContain(device.name)
 })
 
 it('a lista de aparelhos avisa quais ainda não têm passo a passo', () => {

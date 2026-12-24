@@ -79,6 +79,15 @@ export default function Certificate({ track }: { track: Track }) {
         Este é um certificado de estudo autodidata, gerado no seu navegador. Seu nome não é enviado a
         nenhum servidor.
       </p>
+      {track.id === 'libremesh' && (
+        <section className="challenge no-print">
+          <h2>🛠️ E agora? Ponha em prática</h2>
+          <p>Siga o passo a passo para instalar o LibreMesh num roteador de verdade.</p>
+          <a className="btn btn-primary" href="#/instalar">
+            Escolher meu roteador →
+          </a>
+        </section>
+      )}
     </div>
   )
 }

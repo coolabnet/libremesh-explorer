@@ -7,6 +7,17 @@ import { wdr3500 } from './wdr3500'
 
 export const devices: Device[] = [
   {
+    id: 'ax3000t',
+    name: 'Xiaomi AX3000T',
+    versions: 'RD03 e RD23, já com OpenWrt',
+    difficulty: 'dificil',
+    memory: '128 MB de flash · 256 MB de RAM',
+    summary: 'Potente e com Wi-Fi 6. Por enquanto, a ficha só vai do OpenWrt ao LibreMesh.',
+    notes: [],
+    tested: false,
+    guide: ax3000t,
+  },
+  {
     id: 'archer-c7-v5',
     name: 'TP-Link Archer C7',
     versions: 'v5',
@@ -114,18 +125,10 @@ export const devices: Device[] = [
     ],
     tested: false,
   },
-  {
-    id: 'ax3000t',
-    name: 'Xiaomi AX3000T',
-    versions: 'RD03 e RD23, já com OpenWrt',
-    difficulty: 'dificil',
-    memory: '128 MB de flash · 256 MB de RAM',
-    summary: 'Potente e com Wi-Fi 6. Por enquanto, a ficha só vai do OpenWrt ao LibreMesh.',
-    notes: [],
-    tested: false,
-    guide: ax3000t,
-  },
 ]
+
+/** modelos com passo a passo, sem repetir versões do mesmo */
+export const guidedModels = [...new Set(devices.filter((d) => d.guide).map((d) => d.name))]
 
 export const getDevice = (id: string) => devices.find((d) => d.id === id)
 
