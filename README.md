@@ -105,7 +105,8 @@ Cada passo (`LessonStep`) tem texto básico, texto de aprofundamento opcional e 
 2. Ligue-a ao aparelho em `src/install/devices.ts`, no campo `guide`.
 3. Deixe `tested: false` até alguém seguir o passo a passo num aparelho real. Enquanto isso, a ficha mostra um aviso.
 
-O site não hospeda firmware: aponte sempre para os seletores oficiais. Não renomeie o `id` de etapas e conferências
+O site não hospeda firmware: aponte sempre para os seletores oficiais. O nível de instalação (`difficulty`)
+segue os critérios de `LEVELS`, em `devices.ts`. Não renomeie o `id` de etapas e conferências
 já publicadas, porque o progresso salvo depende deles.
 
 ## Deploy no GitHub Pages

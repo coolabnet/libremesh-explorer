@@ -58,8 +58,17 @@ export interface Device {
   name: string
   /** versões de que esta ficha trata */
   versions: string
+  /** o que é preciso para sair do firmware de fábrica; critérios em LEVELS (devices.ts) */
   difficulty: 'facil' | 'media' | 'dificil'
+  /** por que está nesse nível, em uma ou duas frases */
+  why: string
   memory: string
+  /** geração e faixas, para a tabela comparativa */
+  wifi: string
+  /** em que situação ele rende mais, em poucas palavras */
+  bestFor: string
+  /** outros nomes que aparecem na etiqueta ou na caixa, para a busca */
+  aliases?: string
   summary: string
   /** o que saber antes de comprar ou de tentar, quando ainda não há passo a passo */
   notes: Rich[]
