@@ -32,6 +32,7 @@ export default function Glossary({ onBack }: { onBack: () => void }) {
       <div className="glossary-search">
         <input
           type="search"
+          aria-label="Buscar um termo no glossário"
           placeholder="Buscar um termo…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}

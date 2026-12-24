@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { packets, rulesFor, sources, stages, trace, type PacketId, type SourceId } from '../firewall'
 import type { FirewallSpec } from '../lessons/types'
+import { prefersReducedMotion } from '../motion'
 
 const STEP_MS = 650
 
@@ -19,11 +20,12 @@ export default function FirewallSimulator({ spec, playing }: { spec: FirewallSpe
   const done = pos >= visited.length
 
   useEffect(() => {
-    if (!playing || done) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (done) return
+    if (prefersReducedMotion()) {
       setPos(visited.length)
       return
     }
+    if (!playing) return
     const t = setTimeout(() => setPos((p) => p + 1), STEP_MS)
     return () => clearTimeout(t)
   }, [playing, done, pos, visited.length])

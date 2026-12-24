@@ -208,21 +208,25 @@ function Actions({ now }: { now: number }) {
   )
 }
 
-const SCENES: Record<ConnectionSceneId, { label: string; draw: (p: { now: number }) => ReactNode }> = {
+const SCENES: Record<ConnectionSceneId, { label: string; /** instante que melhor resume a cena parada */ still: number; draw: (p: { now: number }) => ReactNode }> = {
   envelope: {
     label: 'O pacote traz IP e porta de origem e destino, protocolo, MAC e conteúdo cifrado',
+    still: 0,
     draw: Envelope,
   },
   portas: {
     label: 'Um servidor com um só IP atende em portas diferentes: 22, 53, 80 e 443',
+    still: 3 * 2800 + 1500,
     draw: Doors,
   },
   conversa: {
     label: 'O celular e o site trocam SYN, SYN-ACK e ACK antes de enviar dados',
+    still: 11600,
     draw: Handshake,
   },
   acoes: {
     label: 'Quatro destinos do pacote no firewall: aceitar, descartar, recusar e desviar',
+    still: 2200,
     draw: Actions,
   },
 }
@@ -236,8 +240,8 @@ export default function ConnectionScene({
   playing: boolean
   narrow: boolean
 }) {
-  const now = useNow(playing)
-  const { label, draw: Scene } = SCENES[scene]
+  const { label, still, draw: Scene } = SCENES[scene]
+  const now = useNow(playing, still)
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={narrow ? 'diagram diagram-narrow' : 'diagram'} role="img" aria-label={label}>
       <rect width={W} height={H} className="diagram-bg" />

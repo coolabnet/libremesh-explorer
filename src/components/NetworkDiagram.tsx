@@ -84,8 +84,9 @@ function pointAt(geo: RouteGeometry, d: number): Pt {
 
 // ---------------------------------------------------------------- animação
 
-export function useNow(playing: boolean): number {
-  const [now, setNow] = useState(0)
+/** `still`: instante mostrado quando a cena já abre parada */
+export function useNow(playing: boolean, still = 0): number {
+  const [now, setNow] = useState(() => (playing ? 0 : still))
   const raf = useRef<number>(0)
   const last = useRef<number>(0)
 
@@ -443,7 +444,8 @@ export default function NetworkDiagram({
   /** tela estreita: layout vertical, com texto legível */
   narrow: boolean
 }) {
-  const now = useNow(playing)
+  // parado, o pacote aparece no meio do caminho em vez de cobrir o primeiro nó
+  const now = useNow(playing, 500)
 
   const placed = useMemo(
     () => (narrow ? narrowLayout(diagram.nodes, diagram.clouds) : null),
@@ -482,7 +484,7 @@ export default function NetworkDiagram({
       viewBox={`0 0 ${width} ${height}`}
       className={narrow ? 'diagram diagram-narrow' : 'diagram'}
       role="img"
-      aria-label="Diagrama animado da rede mesh"
+      aria-label={`Diagrama: ${diagram.nodes.map((n) => n.label).join(', ')}`}
     >
       <defs>
         <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
