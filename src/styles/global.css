@@ -7,7 +7,7 @@
   --muted: #5a6474;
   --border: #e2e7ef;
   --accent: #12b76a;
-  --accent-strong: #0c9a57;
+  --accent-strong: #087443;
   --accent-soft: rgba(18, 183, 106, 0.12);
 
   --node-bg: #ffffff;
@@ -1690,7 +1690,24 @@ a.card {
   }
 }
 
+/* o botão Pausar também para os efeitos em CSS */
+.stage-paused * {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .node-pulse,
+  .router-emphasis,
+  .link-flow,
+  .heart {
+    animation: none;
+  }
+
+  .node-pulse,
+  .router-emphasis {
+    opacity: 0.5;
+  }
+
   .progress span,
   .card {
     transition: none;

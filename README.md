@@ -47,6 +47,7 @@ pnpm preview  # serve o build de produção
 ```
 src/
   courses.ts                 # trilhas, nota mínima e sorteio da prova
+  motion.ts                  # preferência do sistema por menos animação
   progress.ts                # progresso salvo no navegador
   diagram-layout.ts          # layout vertical dos diagramas em telas estreitas
   firewall.ts                # regras usadas no simulador de firewall

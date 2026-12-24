@@ -35,6 +35,27 @@ function parseHash(): View {
   return { name: 'home', track: track ?? tracks[0] }
 }
 
+const SITE = 'LibreMesh Explorer'
+
+function titleOf(view: View): string {
+  switch (view.name) {
+    case 'lesson':
+      return `${view.lesson.title} · ${SITE}`
+    case 'challenges':
+      return `Desafios: ${view.lesson.title} · ${SITE}`
+    case 'exam':
+      return `Prova final: ${view.track.title} · ${SITE}`
+    case 'certificate':
+      return `Certificado: ${view.track.title} · ${SITE}`
+    case 'glossary':
+      return `Glossário · ${SITE}`
+    case 'terminal':
+      return `Terminal · ${SITE}`
+    default:
+      return `${SITE} · Entenda como funciona uma rede mesh comunitária`
+  }
+}
+
 export default function App() {
   const [view, setView] = useState<View>(parseHash)
 
@@ -48,6 +69,11 @@ export default function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+
+  // o leitor de tela anuncia o título, e o histórico do navegador fica legível
+  useEffect(() => {
+    document.title = titleOf(view)
+  }, [view])
 
   const go = (hash: string) => {
     window.location.hash = hash

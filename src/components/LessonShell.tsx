@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Lesson } from '../lessons/types'
+import { prefersReducedMotion } from '../motion'
 import { useProgress, visitStep } from '../progress'
 import ConnectionScene from './ConnectionScene'
 import FirewallSimulator from './FirewallSimulator'
@@ -29,7 +30,7 @@ export default function LessonShell({
     const start = initialStep ?? lastStep[lesson.id] ?? 0
     return Math.max(0, Math.min(lesson.steps.length - 1, Math.trunc(start) || 0))
   })
-  const [playing, setPlaying] = useState(true)
+  const [playing, setPlaying] = useState(() => !prefersReducedMotion())
   const [depth, setDepth] = useState<Depth>('basico')
 
   const stageRef = useRef<HTMLElement>(null)
@@ -50,7 +51,7 @@ export default function LessonShell({
   const goTo = useCallback(
     (i: number) => {
       setIndex(Math.max(0, Math.min(total - 1, i)))
-      setPlaying(true)
+      setPlaying(!prefersReducedMotion())
     },
     [total],
   )
@@ -157,7 +158,7 @@ export default function LessonShell({
           )}
         </section>
 
-        <section className="stage" ref={stageRef}>
+        <section className={playing ? 'stage' : 'stage stage-paused'} ref={stageRef}>
           {step.firewall && <FirewallSimulator key={step.id} spec={step.firewall} playing={playing} />}
           {step.radio && <RadioScene key={step.id} scene={step.radio} playing={playing} narrow={narrow} />}
           {step.connection && <ConnectionScene key={step.id} scene={step.connection} playing={playing} narrow={narrow} />}
