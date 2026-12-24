@@ -70,6 +70,13 @@ describe.each(guides)('passo a passo: $device.id', ({ device, guide }) => {
     expect(check?.text).toMatch(/factory-us\.bin.*factory-eu\.bin/)
   })
 
+  it('descreve a recuperação própria do Archer C6 v3', () => {
+    if (device.id !== 'archer-c6-v3') return
+    const page = JSON.stringify(guide.troubles)
+    expect(page).toContain('página de recuperação')
+    expect(page).not.toMatch(/TFTP|_tp_recovery/)
+  })
+
   it('só aponta para lições que existem', () => {
     const lessons = tracks.flatMap((t) => t.lessons.map((l) => l.id))
     const cited = all.flatMap((t) => [...t.matchAll(/\(#\/licao\/([^)/]+)/g)].map((m) => m[1]))
