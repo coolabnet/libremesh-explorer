@@ -19,11 +19,13 @@ export interface Progress {
   lastStep: Record<string, number>
   /** provas em que a pessoa foi aprovada */
   exams: Partial<Record<TrackId, ExamResult>>
+  /** itens marcados no assistente de instalação, por aparelho */
+  install: Record<string, string[]>
   /** nome impresso no certificado */
   name: string
 }
 
-const EMPTY: Progress = { solved: {}, lastStep: {}, exams: {}, name: '' }
+const EMPTY: Progress = { solved: {}, lastStep: {}, exams: {}, install: {}, name: '' }
 
 function load(): Progress {
   try {
@@ -61,7 +63,8 @@ function subscribe(listener: () => void) {
   }
 }
 
-export const useProgress = () => useSyncExternalStore(subscribe, () => state)
+const snapshot = () => state
+export const useProgress = () => useSyncExternalStore(subscribe, snapshot, snapshot)
 
 export function solveChallenge(lessonId: string, challengeId: string) {
   const done = state.solved[lessonId] ?? []
@@ -81,6 +84,16 @@ export function recordPass(trackId: TrackId, score: number, total: number) {
   const result = { score, total, date: new Date().toISOString() }
   update({ ...state, exams: { ...state.exams, [trackId]: result } })
 }
+
+export function toggleCheck(deviceId: string, key: string) {
+  const marked = state.install[deviceId] ?? []
+  const next = marked.includes(key) ? marked.filter((k) => k !== key) : [...marked, key]
+  update({ ...state, install: { ...state.install, [deviceId]: next } })
+}
+
+/** Desmarca tudo, para instalar em outro roteador do mesmo modelo. */
+export const restartInstall = (deviceId: string) =>
+  update({ ...state, install: { ...state.install, [deviceId]: [] } })
 
 export const setName = (name: string) => update({ ...state, name })
 

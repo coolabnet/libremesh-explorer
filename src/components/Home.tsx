@@ -35,6 +35,9 @@ export default function Home({ track }: { track: Track }) {
           <li>Ganhe o certificado</li>
         </ol>
         <div className="hero-links">
+          <a className="hero-glossary" href="#/instalar">
+            🛠️ Instalar no meu roteador
+          </a>
           <a className="hero-glossary" href="#/glossario">
             📖 Glossário de termos
           </a>
@@ -87,7 +90,7 @@ export default function Home({ track }: { track: Track }) {
         </p>
         <p className="home-footer-love">
           Feito com <span className="heart">💚</span> pela{' '}
-          <a href="https://www.coolab.org/" target="_blank" rel="noreferrer">
+          <a href="https://coolab.org/" target="_blank" rel="noreferrer">
             Coolab
           </a>
         </p>
@@ -222,7 +225,7 @@ function ResetProgress() {
   }
   return (
     <p role="alert">
-      Apagar desafios, provas e certificados deste navegador? Não dá para desfazer.{' '}
+      Apagar desafios, provas, certificados e o passo a passo de instalação deste navegador? Não dá para desfazer.{' '}
       <button
         className="btn-link"
         onClick={() => {

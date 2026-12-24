@@ -54,6 +54,7 @@ src/
   glossary.ts                # termos e definições do glossário
   glossary-match.ts          # marca os termos do glossário no texto das lições
   challenges/                # desafios e questões de prova de cada lição
+  install/                   # assistente "Instalar no meu roteador": aparelhos, etapas e regras de avanço
   lessons/
     types.ts                 # tipos de lições, passos e diagramas
     registry.ts              # lista de lições
@@ -67,6 +68,9 @@ src/
     LessonShell.tsx          # página da lição (stepper + narrativa)
     LessonParagraph.tsx      # parágrafo com termos que abrem a definição
     Home.tsx                 # página inicial (trilhas e progresso)
+    Install.tsx              # assistente de instalação (etapas, ajuda e versão para imprimir)
+    FlashSimulator.tsx       # treino da gravação do firmware
+    RichText.tsx             # código, destaque e links nos textos do assistente
     FirewallSimulator.tsx    # simulador regra por regra (firewall e Pirania)
     Challenges.tsx           # desafios da lição
     Exam.tsx                 # prova final
@@ -92,6 +96,16 @@ Os termos de `src/glossary.ts` são marcados sozinhos no texto das lições. Use
 
 Cada passo (`LessonStep`) tem texto básico, texto de aprofundamento opcional e um `DiagramSpec`
 (nós, enlaces, nuvens e pacotes animados) — veja os tipos em `src/lessons/types.ts`.
+
+## Adicionar um roteador ao assistente
+
+1. Crie a ficha em `src/install/`, como em `wdr3500.ts`: etapas, conferências e problemas comuns.
+2. Ligue-a ao aparelho em `src/install/devices.ts`, no campo `guide`. O simulador (`FlashSimulator.tsx`) usa os
+   nomes de arquivo do WDR3500: adapte-o antes de usar em outra ficha.
+3. Deixe `tested: false` até alguém seguir o passo a passo num aparelho real. Enquanto isso, a ficha mostra um aviso.
+
+O site não hospeda firmware: aponte sempre para os seletores oficiais. Não renomeie o `id` de etapas e conferências
+já publicadas, porque o progresso salvo depende deles.
 
 ## Deploy no GitHub Pages
 
