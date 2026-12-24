@@ -30,6 +30,7 @@ certificado é de estudo autodidata e **não é verificável** por terceiros.
 ```bash
 pnpm install
 pnpm dev      # servidor de desenvolvimento
+pnpm test     # testes do conteúdo, do firewall e dos diagramas
 pnpm build    # build de produção (dist/)
 pnpm preview  # serve o build de produção
 ```
@@ -47,7 +48,8 @@ pnpm preview  # serve o build de produção
 src/
   courses.ts                 # trilhas, nota mínima e sorteio da prova
   progress.ts                # progresso salvo no navegador
-  firewall.ts                # regras do Pirania usadas no simulador de firewall
+  diagram-layout.ts          # layout vertical dos diagramas em telas estreitas
+  firewall.ts                # regras usadas no simulador de firewall
   challenges/                # desafios e questões de prova de cada lição
   lessons/
     types.ts                 # tipos de lições, passos e diagramas
@@ -55,10 +57,11 @@ src/
     client-to-internet.ts    # lição 1: "Do cliente à internet"
   components/
     NetworkDiagram.tsx       # motor de diagrama SVG animado
+    ConnectionScene.tsx      # cenas de portas, conexões e ações do firewall
     RadioScene.tsx           # cenas de ondas de rádio da lição de Wi-Fi
     LessonShell.tsx          # página da lição (stepper + narrativa)
     Home.tsx                 # página inicial (trilhas e progresso)
-    FirewallSimulator.tsx    # simulador regra por regra (lição do Pirania)
+    FirewallSimulator.tsx    # simulador regra por regra (firewall e Pirania)
     Challenges.tsx           # desafios da lição
     Exam.tsx                 # prova final
     Certificate.tsx          # certificado (SVG, PNG e impressão)
@@ -72,6 +75,9 @@ src/
 3. Escreva os desafios em `src/challenges/`, usando o `id` da lição como chave. Sem desafios, a lição
    nunca é concluída e a prova da trilha fica bloqueada.
 
+Depois, rode `pnpm test`. Ao criar desafios, use `pnpm test -u` para registrar os ids novos e, se for um
+desafio de terminal, inclua uma resposta certa em `tests/conteudo.test.ts`.
+
 Nos quizzes, a **primeira opção é a correta** (a ordem é embaralhada na tela). Não renomeie o `id` de um
 desafio já publicado: o progresso salvo depende dele.
 
@@ -81,7 +87,7 @@ Cada passo (`LessonStep`) tem texto básico, texto de aprofundamento opcional e 
 ## Deploy no GitHub Pages
 
 O deploy é feito via GitHub Actions (`.github/workflows/deploy.yml`): a cada `push` na branch
-`main`, ele instala as dependências, roda `pnpm build` e publica a pasta `dist`.
+`main`, ele instala as dependências, roda `pnpm test` e `pnpm build` e publica a pasta `dist`.
 
 No repositório, configure uma única vez em **Settings → Pages**:
 

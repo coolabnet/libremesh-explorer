@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Lesson } from '../lessons/types'
 import { useProgress, visitStep } from '../progress'
+import ConnectionScene from './ConnectionScene'
 import FirewallSimulator from './FirewallSimulator'
 import NetworkDiagram from './NetworkDiagram'
 import RadioScene from './RadioScene'
 import { TerminalWindow } from './Terminal'
+
+/** abaixo desta largura (px), os diagramas largos ficam ilegíveis */
+const NARROW_STAGE = 600
 
 type Depth = 'basico' | 'avancado'
 
@@ -27,6 +31,18 @@ export default function LessonShell({
   })
   const [playing, setPlaying] = useState(true)
   const [depth, setDepth] = useState<Depth>('basico')
+
+  const stageRef = useRef<HTMLElement>(null)
+  const [narrow, setNarrow] = useState(false)
+  useLayoutEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const measure = () => setNarrow(stage.clientWidth < NARROW_STAGE)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(stage)
+    return () => observer.disconnect()
+  }, [])
 
   const step = lesson.steps[index]
   const total = lesson.steps.length
@@ -141,10 +157,11 @@ export default function LessonShell({
           )}
         </section>
 
-        <section className="stage">
+        <section className="stage" ref={stageRef}>
           {step.firewall && <FirewallSimulator key={step.id} spec={step.firewall} playing={playing} />}
-          {step.radio && <RadioScene key={step.id} scene={step.radio} playing={playing} />}
-          {step.diagram && <NetworkDiagram key={step.id} diagram={step.diagram} playing={playing} />}
+          {step.radio && <RadioScene key={step.id} scene={step.radio} playing={playing} narrow={narrow} />}
+          {step.connection && <ConnectionScene key={step.id} scene={step.connection} playing={playing} narrow={narrow} />}
+          {step.diagram && <NetworkDiagram key={step.id} diagram={step.diagram} playing={playing} narrow={narrow} />}
         </section>
       </main>
 

@@ -582,6 +582,35 @@ h3 {
   animation: dashflow 1.2s linear infinite;
 }
 
+/* tela estreita: desenho em pé, com letra maior em relação à largura */
+.diagram-narrow {
+  max-width: 400px;
+}
+
+.diagram-narrow .node-label,
+.diagram-narrow .node-sub,
+.diagram-narrow .scene-note {
+  paint-order: stroke;
+  stroke: var(--diagram-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.diagram-narrow .node-label {
+  font-size: 14px;
+}
+
+.diagram-narrow .cloud-label {
+  font-size: 12px;
+}
+
+.diagram-narrow .conn-label,
+.diagram-narrow .conn-code,
+.diagram-narrow .conn-title,
+.diagram-narrow .conn-caption {
+  font-size: 20px;
+}
+
 .radio-link {
   fill: none;
   stroke-width: 2.8;
@@ -705,6 +734,80 @@ h3 {
 
 .chain-noise {
   stroke: #dc2626;
+}
+
+.conn-title {
+  fill: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.conn-label {
+  fill: var(--muted);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.conn-code {
+  fill: var(--text);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.conn-caption {
+  fill: var(--accent-strong);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.conn-box {
+  fill: var(--node-bg);
+  stroke: var(--node-stroke);
+  stroke-width: 1.6;
+}
+
+.conn-box-on {
+  stroke: var(--accent);
+  stroke-width: 3.4;
+}
+
+.conn-box-bad {
+  stroke: #dc2626;
+  stroke-width: 3.4;
+}
+
+.conn-frame,
+.conn-life {
+  fill: none;
+  stroke: var(--node-stroke);
+  stroke-width: 1.8;
+  stroke-dasharray: 6 6;
+}
+
+.conn-line {
+  stroke: var(--node-stroke);
+  stroke-width: 2.4;
+}
+
+.conn-line-on {
+  stroke: var(--accent);
+}
+
+.conn-line-data {
+  stroke: var(--c-data);
+}
+
+.conn-wall {
+  fill: #c2714f;
+}
+
+.conn-dot {
+  fill: var(--c-data);
+}
+
+.conn-dot-bad {
+  fill: #dc2626;
 }
 
 .signal-bar {

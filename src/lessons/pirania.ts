@@ -26,7 +26,7 @@ const pkt = (
 
 export const pirania: Lesson = {
   id: 'pirania',
-  order: 3,
+  order: 5,
   title: 'Pirania: portal cativo e vouchers',
   subtitle: 'Como a rede comunitária controla o acesso de forma justa',
   blurb:

@@ -26,7 +26,7 @@ const pkt = (
 
 export const networkInterfaces: Lesson = {
   id: 'interfaces-de-rede',
-  order: 4,
+  order: 3,
   title: 'As interfaces de rede',
   subtitle: 'Como um nó organiza rádios, portas e protocolos',
   blurb:
