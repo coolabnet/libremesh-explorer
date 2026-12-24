@@ -1,4 +1,4 @@
-// Cenas da trilha Fundamentos: camadas, máscara de sub-rede, CIDR e cabos.
+// Cenas da trilha Fundamentos: camadas, máscara de sub-rede e CIDR.
 import { Caption, W } from './SceneCaption'
 
 // ---------------------------------------------------------------- camadas: embrulhar e desembrulhar
@@ -172,84 +172,6 @@ export function Split({ now }: { now: number }) {
         )
       })}
       <Caption>{CUTS[active].says}</Caption>
-    </>
-  )
-}
-
-// ---------------------------------------------------------------- cabo direto e cruzado
-
-const ORANGE = '#f97316'
-const GREEN = '#16a34a'
-const BLUE = '#2563eb'
-const BROWN = '#92400e'
-
-interface Wire {
-  name: string
-  color: string
-  striped?: boolean
-}
-
-const wire = (name: string, color: string): Wire[] => [
-  { name: `branco-${name}`, color, striped: true },
-  { name, color },
-]
-const [WO, O] = wire('laranja', ORANGE)
-const [WG, G] = wire('verde', GREEN)
-const [WB, B] = wire('azul', BLUE)
-const [WBR, BR] = wire('marrom', BROWN)
-
-// ordem dos pinos 1 a 8 nos padrões TIA/EIA-568
-const T568B = [WO, O, WG, B, WB, G, WBR, BR]
-const T568A = [WG, G, WO, B, WB, O, WBR, BR]
-
-export function Cables({ now }: { now: number }) {
-  const TURN = 6000
-  const crossed = Math.floor(now / TURN) % 2 === 1
-  const t = (now % 2000) / 2000
-  const right = crossed ? T568A : T568B
-  const pinY = (pin: number) => 80 + pin * 42
-  const x1 = 200
-  const x2 = 400
-  return (
-    <>
-      <text x={x1 - 8} y={42} className="conn-title" textAnchor="end">
-        Ponta 1
-      </text>
-      <text x={W / 2} y={42} className="conn-title" textAnchor="middle">
-        {crossed ? 'CRUZADO' : 'DIRETO'}
-      </text>
-      <text x={x2 + 8} y={42} className="conn-title">
-        Ponta 2
-      </text>
-      {T568B.map((w, pin) => {
-        const line = { x1, y1: pinY(pin), x2, y2: pinY(right.indexOf(w)) }
-        return (
-          <g key={w.name}>
-            <line {...line} className="wire-edge" />
-            <line {...line} className="wire" style={{ stroke: w.striped ? '#ffffff' : w.color }} />
-            {w.striped && <line {...line} className="wire" style={{ stroke: w.color }} strokeDasharray="9 9" />}
-            <text x={x1 - 8} y={pinY(pin) + 6} className="conn-label" textAnchor="end">
-              {`${w.name} ${pin + 1}`}
-            </text>
-            <text x={x2 + 8} y={pinY(pin) + 6} className="conn-label">
-              {`${pin + 1} ${right[pin].name}`}
-            </text>
-          </g>
-        )
-      })}
-      {[0, 1].map((pin) => {
-        const end = pinY(right.indexOf(T568B[pin]))
-        return (
-          <circle
-            key={pin}
-            cx={x1 + (x2 - x1) * t}
-            cy={pinY(pin) + (end - pinY(pin)) * t}
-            r={9}
-            className="conn-dot wire-signal"
-          />
-        )
-      })}
-      <Caption>{crossed ? 'Os fios 1 e 2 chegam nos pinos 3 e 6' : 'As duas pontas têm a mesma ordem de cores'}</Caption>
     </>
   )
 }

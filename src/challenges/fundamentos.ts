@@ -224,6 +224,12 @@ export const fundamentosAssessments: Record<string, LessonAssessment> = {
       quiz('crimpar', 'crimpagem', 'O que significa “crimpar” um cabo?',
         ['Prender o conector na ponta dele', 'Trançar os pares para blindá-lo', 'Fixá-lo dentro do rack', 'Medir a velocidade que suporta'],
         'Usa-se o alicate de crimpagem para prender o RJ45.'),
+      quiz('monomodo', 'modos', 'Por que a fibra monomodo alcança distâncias maiores?',
+        ['A luz segue um só caminho e o pulso chega nítido', 'O núcleo é mais largo e cabe mais luz', 'A capa amarela reflete melhor a luz', 'Ela transmite eletricidade junto com a luz'],
+        'No multimodo, a luz segue vários caminhos e o pulso se espalha.'),
+      quiz('apc', 'conectores-fibra', 'Com qual conector se liga um conector de fibra verde (APC)?',
+        ['Outro conector verde', 'Um conector azul', 'Um RJ45', 'Qualquer conector de fibra'],
+        'A ponta APC é inclinada: só encosta direito em outra igual.'),
     ],
   },
 }

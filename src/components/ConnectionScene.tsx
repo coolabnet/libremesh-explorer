@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { ConnectionSceneId } from '../lessons/types'
-import { Cables, Mask, Split, Wrapping } from './BasicsScenes'
+import { Mask, Split, Wrapping } from './BasicsScenes'
+import { Cables, Crimping, FiberInside, FiberPlugs, Modes, Rack, Signals, TwistedPair } from './CableScenes'
 import { useNow } from './NetworkDiagram'
 import { Caption, H, W } from './SceneCaption'
 
@@ -238,6 +239,41 @@ const SCENES: Record<ConnectionSceneId, { label: string; /** instante que melhor
     label: 'Ordem das cores dos 8 fios: igual nas duas pontas no cabo direto, com laranja e verde trocados no cruzado',
     still: 6000 + 1200,
     draw: Cables,
+  },
+  sinais: {
+    label: 'Os mesmos bits viram degraus de tensão no cobre, pulsos de luz na fibra e ondas no Wi-Fi',
+    still: 0,
+    draw: Signals,
+  },
+  'par-trancado': {
+    label: 'Cabo de rede aberto: capa, quatro pares trançados e conector RJ45 com oito contatos',
+    still: 3000,
+    draw: TwistedPair,
+  },
+  crimpagem: {
+    label: 'Quatro etapas da crimpagem: decapar, ordenar os fios, encaixar no conector e apertar com o alicate',
+    still: 3400 + 2000,
+    draw: Crimping,
+  },
+  rack: {
+    label: 'O cabo vai do computador à tomada, da tomada ao patch panel e do patch panel ao switch, no rack',
+    still: 3200 + 1600,
+    draw: Rack,
+  },
+  'fibra-por-dentro': {
+    label: 'Fibra óptica em camadas: capa, aramida, revestimento, casca e núcleo, por onde passa a luz',
+    still: 4 * 2800,
+    draw: FiberInside,
+  },
+  'fibra-modos': {
+    label: 'Na fibra multimodo a luz segue vários caminhos e o pulso se espalha; na monomodo segue um só e chega nítido',
+    still: 1100,
+    draw: Modes,
+  },
+  'fibra-conectores': {
+    label: 'Conectores SC, LC e ST; ponta UPC, azul e reta, e ponta APC, verde e inclinada',
+    still: 4 * 3000 + 300,
+    draw: FiberPlugs,
   },
 }
 

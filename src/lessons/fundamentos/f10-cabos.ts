@@ -1,5 +1,4 @@
 import type { Lesson } from '../types'
-import { link, pkt } from './helpers'
 
 export const f10Cabos: Lesson = {
   id: 'fund-cabos',
@@ -7,7 +6,7 @@ export const f10Cabos: Lesson = {
   title: 'Cabos e cabeamento',
   subtitle: 'Do sinal elétrico à fibra: como os dados viajam no fio',
   blurb:
-    'Conheça os meios físicos: par trançado (o cabo de rede), fibra óptica, cabo direto × cruzado, e como se organiza um rack com patch panel.',
+    'Conheça os meios físicos: par trançado (o cabo Ethernet), crimpagem, rack com patch panel, fibra monomodo e multimodo e seus conectores.',
   available: true,
   steps: [
     {
@@ -16,45 +15,26 @@ export const f10Cabos: Lesson = {
       basic: [
         'Os dados são números — mas para viajar, eles viram sinal físico. Há três jeitos: luz (na fibra), eletricidade (no cabo de cobre) e ondas de rádio (no Wi-Fi).',
         'Cada meio tem seu custo, alcance e velocidade.',
-        'No diagrama, três pares de aparelhos conversando por meios diferentes.',
+        'No diagrama, os mesmos bits passam pelos três meios: a tensão sobe e desce, a luz acende e apaga, a onda fica forte e fraca.',
       ],
       advanced: [
         {
           title: 'Os três meios',
           paragraphs: [
             'Fibra: muita velocidade e alcance, mais cara. Cobre: barato e simples, alcance menor. Rádio: sem fio, prático, sujeito a interferência.',
+            'O desenho é simplificado: na prática, cada meio usa códigos mais elaborados para levar vários bits de uma vez.',
           ],
         },
       ],
-      diagram: {
-        nodes: [
-          { id: 'a1', x: 140, y: 120, kind: 'computer', label: 'PC' },
-          { id: 'a2', x: 360, y: 120, kind: 'node', label: 'Switch', sub: 'cobre (eletricidade)' },
-          { id: 'b1', x: 140, y: 300, kind: 'computer', label: 'PC' },
-          { id: 'b2', x: 360, y: 300, kind: 'node', label: 'Fibra', sub: 'luz' },
-          { id: 'c1', x: 140, y: 480, kind: 'phone', label: 'Celular' },
-          { id: 'c2', x: 360, y: 480, kind: 'node', label: 'AP', sub: 'ondas de rádio' },
-        ],
-        links: [
-          link('l1', 'a1', 'a2', 'ethernet'),
-          link('l2', 'b1', 'b2', 'uplink'),
-          link('l3', 'c1', 'c2', 'wifi'),
-        ],
-        packets: [],
-      },
-      legend: [
-        { swatch: 'var(--c-eth)', label: 'cobre (eletricidade)' },
-        { swatch: 'var(--c-up)', label: 'fibra (luz)' },
-        { swatch: 'var(--c-wifi)', label: 'rádio (ondas)' },
-      ],
+      connection: 'sinais',
     },
     {
       id: 'par-trancado',
-      title: 'Par trançado: o cabo mais comum',
+      title: 'Par trançado: o cabo Ethernet',
       basic: [
-        'O cabo de rede mais comum é o par trançado: 8 fios, agrupados em 4 pares (os pares são “trançados” para reduzir interferência).',
+        'O cabo de rede mais comum é o par trançado, também chamado de cabo Ethernet: 8 fios, agrupados em 4 pares (os pares são “trançados” para reduzir interferência).',
         'Na ponta dele vai o conector RJ45 — o “plug” de rede que você encaixa no computador ou no switch.',
-        'No diagrama, o cabo liga o computador ao switch.',
+        'No diagrama, o cabo está aberto: veja a capa, os pares e cada fio chegando ao seu contato. Cada lance de cabo pode ter até 100 metros.',
       ],
       advanced: [
         {
@@ -63,20 +43,15 @@ export const f10Cabos: Lesson = {
             'Há categorias (Cat5e, Cat6, Cat6a…): quanto maior, mais velocidade o cabo suporta.',
           ],
         },
+        {
+          title: 'Com ou sem blindagem',
+          paragraphs: [
+            'O UTP não tem blindagem e serve para a maioria dos lugares. Os blindados (FTP, STP) têm uma malha ou folha de metal que ajuda perto de motores e cabos de energia, desde que bem aterrada.',
+            'Para uso ao ar livre, como numa torre, escolha cabo com capa própria para sol e chuva.',
+          ],
+        },
       ],
-      diagram: {
-        nodes: [
-          { id: 'pc', x: 150, y: 300, kind: 'computer', label: 'PC' },
-          { id: 'cabo', x: 450, y: 300, kind: 'server', label: 'RJ45', sub: '8 fios · 4 pares' },
-          { id: 'sw', x: 760, y: 300, kind: 'node', label: 'Switch' },
-        ],
-        links: [
-          link('l1', 'pc', 'cabo', 'ethernet'),
-          link('l2', 'cabo', 'sw', 'ethernet'),
-        ],
-        packets: [pkt('p1', ['pc', 'cabo', 'sw'], 'data', { label: 'dados', hopMs: 900 })],
-      },
-      legend: [{ swatch: 'var(--c-eth)', label: 'par trançado com conector RJ45' }],
+      connection: 'par-trancado',
     },
     {
       id: 'direto-cruzado',
@@ -107,11 +82,30 @@ export const f10Cabos: Lesson = {
     },
     {
       id: 'crimpagem',
-      title: 'Crimpagem, patch panel e rack',
+      title: 'Crimpagem: montar a ponta do cabo',
       basic: [
         'Montar um cabo de rede se chama “crimpar”: usar o alicate de crimpagem para prender o conector RJ45 na ponta do cabo.',
+        'No diagrama, as quatro etapas: decapar, ordenar os fios, encaixar e apertar.',
+        'Antes de apertar, confira as cores olhando pelo plástico transparente: depois de crimpado, o conector não pode ser reaproveitado.',
+      ],
+      advanced: [
+        {
+          title: 'Para o cabo ficar bom',
+          paragraphs: [
+            'Destrance só o necessário: quanto mais fio solto, mais interferência. A capa deve entrar no conector, para que o puxão não force os fios.',
+            'Teste as duas pontas com um testador de cabos, que acende uma luz para cada fio.',
+          ],
+        },
+      ],
+      connection: 'crimpagem',
+    },
+    {
+      id: 'rack',
+      title: 'Patch panel e rack',
+      basic: [
         'Em lugares com muitos cabos, usa-se o patch panel (onde os cabos chegam) e o rack (o armário que organiza tudo).',
-        'No diagrama, os cabos chegam ao patch panel e dali vão ao switch.',
+        'No diagrama, siga o sinal: do computador à tomada, da tomada ao patch panel e dali ao switch.',
+        'O cabo da parede fica fixo. Para mudar uma ligação, basta trocar o cabo curto entre o patch panel e o switch.',
       ],
       advanced: [
         {
@@ -121,31 +115,24 @@ export const f10Cabos: Lesson = {
           ],
         },
       ],
-      diagram: {
-        nodes: [
-          { id: 'pc', x: 130, y: 220, kind: 'computer', label: 'PCs' },
-          { id: 'patch', x: 400, y: 300, kind: 'server', label: 'Patch panel' },
-          { id: 'sw', x: 680, y: 300, kind: 'node', label: 'Switch' },
-          { id: 'rack', x: 850, y: 220, kind: 'server', label: 'Rack' },
-        ],
-        links: [
-          link('l1', 'pc', 'patch', 'ethernet'),
-          link('l2', 'patch', 'sw', 'ethernet'),
-          link('l3', 'sw', 'rack', 'relation'),
-        ],
-        packets: [pkt('p1', ['pc', 'patch', 'sw'], 'data', { label: 'dados', hopMs: 900 })],
-      },
-      legend: [{ swatch: 'var(--c-eth)', label: 'cabos organizados no patch panel' }],
+      connection: 'rack',
+      legend: [{ swatch: 'var(--c-data)', label: 'sinal a caminho do switch' }],
     },
     {
       id: 'fibra',
-      title: 'Fibra óptica: velocidade e distância',
+      title: 'Fibra óptica por dentro',
       basic: [
         'A fibra óptica transmite dados por luz, dentro de um fio de vidro ou plástico.',
         'Ela alcança distâncias muito maiores e velocidades muito maiores que o cobre — é o que liga cidades, países e o fundo do mar.',
-        'No diagrama, dois lugares distantes ligados por fibra.',
+        'No diagrama, o cabo está aberto em camadas. A luz anda só no núcleo; as outras partes a mantêm ali e protegem o vidro. As peças foram ampliadas: na realidade, o núcleo é mais fino que um fio de cabelo.',
       ],
       advanced: [
+        {
+          title: 'Por que a luz não escapa',
+          paragraphs: [
+            'O vidro da casca é um pouco diferente do vidro do núcleo. Quando a luz chega à divisa de raspão, volta para dentro: é a reflexão interna total. Se o cabo dobra demais, parte da luz escapa e o sinal enfraquece.',
+          ],
+        },
         {
           title: 'Onde se usa',
           paragraphs: [
@@ -153,15 +140,65 @@ export const f10Cabos: Lesson = {
           ],
         },
       ],
-      diagram: {
-        nodes: [
-          { id: 'a', x: 160, y: 300, kind: 'computer', label: 'Lugar A' },
-          { id: 'b', x: 780, y: 300, kind: 'computer', label: 'Lugar B' },
-        ],
-        links: [link('l1', 'a', 'b', 'uplink', 'fibra (luz)')],
-        packets: [pkt('p1', ['a', 'b'], 'data', { label: 'dados', hopMs: 1100 })],
-      },
-      legend: [{ swatch: 'var(--c-up)', label: 'fibra óptica: luz, longa distância' }],
+      connection: 'fibra-por-dentro',
+      legend: [{ swatch: '#fde047', label: 'pulsos de luz' }],
+    },
+    {
+      id: 'modos',
+      title: 'Fibra monomodo e multimodo',
+      basic: [
+        'A diferença está na largura do núcleo. No multimodo ele é mais largo, e a luz segue por vários caminhos ao mesmo tempo. No monomodo é tão fino que só cabe um caminho.',
+        'Caminhos diferentes têm comprimentos diferentes. Por isso, no multimodo o pulso chega espalhado e, em distâncias longas, um se mistura com o outro.',
+        'Use monomodo para distâncias longas, como entre bairros ou até a casa das pessoas. O multimodo serve para trechos curtos, dentro de um prédio ou data center.',
+      ],
+      advanced: [
+        {
+          title: 'Como reconhecer',
+          paragraphs: [
+            'A cor da capa costuma indicar o tipo: amarela para monomodo; laranja ou azul-água para multimodo. Confira também o que está impresso no cabo: OS1 e OS2 são monomodo; OM1 a OM5, multimodo.',
+          ],
+        },
+        {
+          title: 'Os dois não se misturam',
+          paragraphs: [
+            'A casca tem 125 µm nos dois tipos, mas o núcleo não: cerca de 9 µm no monomodo e 50 ou 62,5 µm no multimodo. Cabo e módulo óptico precisam ser do mesmo tipo nas duas pontas.',
+          ],
+        },
+      ],
+      connection: 'fibra-modos',
+      legend: [
+        { swatch: '#fde047', label: 'luz dentro do núcleo' },
+        { swatch: 'var(--c-data)', label: 'forma do pulso ao entrar e ao sair' },
+      ],
+    },
+    {
+      id: 'conectores-fibra',
+      title: 'Conectores de fibra',
+      basic: [
+        'A fibra também tem conectores. Os mais comuns são o SC, quadrado, e o LC, pequeno e com trava. O ST, redondo, aparece em instalações antigas.',
+        'A cor mostra o acabamento da ponta no monomodo: azul é reta (UPC) e verde é inclinada (APC). Azul se liga com azul, e verde com verde.',
+        'Nunca olhe para a ponta de uma fibra ligada: a luz é invisível e pode ferir os olhos.',
+      ],
+      advanced: [
+        {
+          title: 'Por que inclinar a ponta?',
+          paragraphs: [
+            'Em toda emenda, um pouco da luz reflete e volta. Na ponta APC, cortada a cerca de 8 graus, esse reflexo sai do núcleo em vez de voltar ao transmissor. Por isso ela é comum na fibra até a casa.',
+            'Encaixar APC em UPC deixa uma fresta entre as pontas: o sinal enfraquece e elas podem se danificar.',
+          ],
+        },
+        {
+          title: 'Limpeza e emenda',
+          paragraphs: [
+            'Poeira na ponta é uma causa comum de defeito: limpe antes de encaixar e use a tampinha quando estiver solta. Para unir cabos sem conector, faz-se a fusão, que solda os vidros.',
+          ],
+        },
+      ],
+      connection: 'fibra-conectores',
+      legend: [
+        { swatch: '#fde047', label: 'luz que segue' },
+        { swatch: '#ef4444', label: 'reflexo que volta' },
+      ],
     },
   ],
 }
