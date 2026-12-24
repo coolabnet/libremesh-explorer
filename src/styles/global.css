@@ -864,6 +864,179 @@ h3 {
   stroke-width: 10;
 }
 
+path.wire,
+path.wire-edge {
+  fill: none;
+}
+
+.cable-jacket {
+  fill: #64748b;
+  stroke: #475569;
+  stroke-width: 2;
+}
+
+.rj45-body {
+  fill: rgba(148, 197, 233, 0.28);
+  stroke: var(--c-eth);
+  stroke-width: 2.5;
+}
+
+.rj45-pin {
+  fill: #eab308;
+  stroke: #854d0e;
+  stroke-width: 1;
+}
+
+.crimp-jaw {
+  fill: #475569;
+  stroke: var(--node-stroke);
+  stroke-width: 2;
+}
+
+.rack-frame {
+  fill: none;
+  stroke: var(--c-eth);
+  stroke-width: 6;
+}
+
+.rack-port {
+  fill: #1f2937;
+  stroke: var(--c-rel);
+  stroke-width: 1.5;
+}
+
+.rack-screen {
+  fill: var(--accent-soft);
+}
+
+.rack-stand {
+  fill: none;
+  stroke: var(--c-eth);
+  stroke-width: 4;
+}
+
+.rack-cord {
+  fill: none;
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.signal-copper,
+.signal-radio {
+  fill: none;
+  stroke: #ea580c;
+  stroke-width: 4;
+}
+
+.signal-radio {
+  stroke: var(--c-wifi);
+}
+
+.signal-fiber {
+  fill: #1e3a5f;
+  stroke: var(--node-stroke);
+  stroke-width: 1.6;
+}
+
+.light {
+  fill: #fde047;
+  stroke: #ca8a04;
+  stroke-width: 1.5;
+}
+
+.light-back {
+  fill: #ef4444;
+}
+
+.fiber-part {
+  stroke: var(--c-eth);
+  stroke-width: 1.5;
+}
+
+.fiber-on {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.fiber-jacket {
+  fill: #facc15;
+}
+
+.fiber-aramid {
+  fill: #d9a441;
+}
+
+.fiber-coating {
+  fill: #60a5fa;
+}
+
+.fiber-cladding {
+  fill: #a9c6dd;
+}
+
+.fiber-core {
+  fill: #1e3a5f;
+}
+
+.fiber-frame {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.ray {
+  fill: none;
+  stroke: #fde047;
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+.pulse {
+  fill: none;
+  stroke: var(--c-data);
+  stroke-width: 3.5;
+}
+
+.fiber-cord {
+  stroke: #eab308;
+  stroke-width: 8;
+}
+
+.plug-boot {
+  fill: #475569;
+}
+
+.plug-body,
+.plug-metal,
+.plug-ferrule {
+  stroke: var(--node-stroke);
+  stroke-width: 1.5;
+}
+
+.plug-metal {
+  fill: #94a3b8;
+}
+
+.plug-groove {
+  stroke: #475569;
+  stroke-width: 2;
+}
+
+.plug-ferrule {
+  fill: #f8fafc;
+  stroke: #64748b;
+}
+
+.plug-face {
+  fill: #f8fafc;
+  stroke-width: 5;
+}
+
+.plug-core {
+  stroke: #1e3a5f;
+  stroke-width: 10;
+}
+
 .wire-signal {
   stroke: #ffffff;
   stroke-width: 2.5;

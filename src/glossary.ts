@@ -103,6 +103,31 @@ export const glossary: GlossaryGroup[] = [
         definition: 'O serviço que traduz nomes (ex.: coolab.org) em endereços IP.',
       },
       {
+        term: 'Par trançado',
+        definition: 'O cabo de rede comum (Ethernet): 8 fios de cobre em 4 pares trançados.',
+      },
+      {
+        term: 'RJ45',
+        definition: 'O conector de 8 contatos na ponta do cabo de rede.',
+      },
+      {
+        term: 'Patch panel',
+        definition: 'Painel onde chegam os cabos do prédio; dali, cabos curtos vão ao switch.',
+      },
+      {
+        term: 'Fibra óptica',
+        match: ['fibra óptica', 'fibra', 'fibras'],
+        definition: 'Fio de vidro ou plástico que leva dados em forma de luz, a longas distâncias.',
+      },
+      {
+        term: 'Monomodo',
+        definition: 'Fibra de núcleo muito fino, com um só caminho para a luz: longas distâncias.',
+      },
+      {
+        term: 'Multimodo',
+        definition: 'Fibra de núcleo mais largo, com vários caminhos para a luz: trechos curtos.',
+      },
+      {
         term: 'Wi-Fi (802.11)',
         match: ['Wi-Fi', '802.11'],
         definition: 'O padrão das redes sem fio que ligam celulares e computadores.',

@@ -73,10 +73,12 @@ export interface DiagramSpec {
 /** cena de ondas de rádio, desenhada em RadioScene.tsx */
 export type RadioSceneId = 'propagacao' | 'caminho-do-sinal' | 'ponto-de-acesso' | 'faixas' | 'senha'
 
-/** cena explicativa, desenhada em ConnectionScene.tsx (as da segunda linha, em BasicsScenes.tsx) */
+/** cena explicativa, desenhada em ConnectionScene.tsx (as da segunda linha, em BasicsScenes.tsx; as de cabos e fibra, em CableScenes.tsx) */
 export type ConnectionSceneId =
   | 'envelope' | 'portas' | 'conversa' | 'acoes'
-  | 'camadas' | 'mascara' | 'divisao' | 'cabos'
+  | 'camadas' | 'mascara' | 'divisao'
+  | 'cabos' | 'sinais' | 'par-trancado' | 'crimpagem' | 'rack'
+  | 'fibra-por-dentro' | 'fibra-modos' | 'fibra-conectores'
 
 /** simulador de regras de firewall; a primeira origem e o primeiro pacote já vêm escolhidos */
 export interface FirewallSpec {
