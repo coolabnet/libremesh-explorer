@@ -85,6 +85,37 @@ export const libremeshAssessments: Record<string, LessonAssessment> = {
     ],
   },
 
+  'conexoes-e-firewall': {
+    challenges: [
+      quiz('porta', 'portas', 'Um mesmo aparelho oferece um site e um DNS. Como a rede sabe com qual deles você quer falar?',
+        ['Pelo número da porta', 'Pelo nome do Wi-Fi', 'Pelo tamanho do pacote', 'Pela senha da rede'],
+        'O IP leva até o aparelho; a porta leva até o serviço certo.'),
+      quiz('https', 'portas', 'Qual porta um site com criptografia (HTTPS) costuma usar?',
+        ['443', '80', '53', '22'],
+        'A 80 é do HTTP sem criptografia, a 53 é do DNS e a 22 é do SSH.'),
+      quiz('ordem', 'porteiro', 'Duas regras combinam com o mesmo pacote. Qual delas decide?',
+        ['A que aparece primeiro na lista', 'A que aparece por último na lista', 'A que bloqueia o pacote', 'As duas, uma depois da outra'],
+        'O firewall lê de cima para baixo, e a primeira que combina decide.'),
+      quiz('drop', 'acoes', 'Um aplicativo fica muito tempo “carregando”, sem mostrar erro. Qual ação do firewall combina com isso?',
+        ['drop', 'reject', 'accept', 'redirect'],
+        'O drop descarta em silêncio. Com reject, o erro apareceria na hora.'),
+      quiz('portal', 'acoes', 'Qual ação permite que o próprio nó responda no lugar de um site?',
+        ['redirect', 'drop', 'reject', 'accept'],
+        'O pacote é desviado para outra porta do nó. É assim que o portal cativo aparece.'),
+    ],
+    examOnly: [
+      quiz('handshake', 'conversa', 'O que acontece antes de os dados passarem numa conexão TCP?',
+        ['Os dois lados se cumprimentam', 'O roteador troca de canal', 'O site pede um voucher', 'O celular muda de IP'],
+        'São três mensagens: SYN, SYN-ACK e ACK.'),
+      quiz('resposta', 'respostas', 'Por que uma página abre mesmo com o firewall barrando estranhos?',
+        ['Ela responde a uma conexão que você abriu', 'Sites conhecidos são sempre liberados', 'O firewall só funciona com cabo', 'Páginas não usam pacotes'],
+        'O firewall lembra das conexões abertas e aceita as respostas.'),
+      quiz('mac', 'rumo-ao-pirania', 'Que informação do aparelho o Pirania procura na lista de autorizados?',
+        ['O endereço MAC', 'O nome do aparelho', 'O número da porta', 'A marca do celular'],
+        'O nó recebe o pacote direto do aparelho e compara o MAC dele com a lista.'),
+    ],
+  },
+
   pirania: {
     challenges: [
       quiz('portal', 'portal-cativo', 'O que acontece quando um aparelho não autorizado tenta abrir um site?',

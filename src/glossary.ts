@@ -69,6 +69,14 @@ export const glossary: GlossaryGroup[] = [
         definition: 'O conjunto de protocolos que a internet usa de verdade, organizado em camadas.',
       },
       {
+        term: 'Porta (de rede)',
+        definition: 'Número que indica com qual serviço de um aparelho se quer falar (ex.: 443 para sites com HTTPS).',
+      },
+      {
+        term: 'Firewall',
+        definition: 'Lista de regras que decide se cada pacote passa, é barrado ou é desviado.',
+      },
+      {
         term: 'HTTP',
         definition: 'O protocolo da web: o que o navegador usa para pedir páginas.',
       },

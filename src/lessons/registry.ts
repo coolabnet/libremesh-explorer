@@ -1,6 +1,7 @@
 import type { Lesson } from './types'
 import { autoconfiguracao } from './autoconfiguracao'
 import { clientToInternet } from './client-to-internet'
+import { conexoesEFirewall } from './conexoes-e-firewall'
 import { networkInterfaces } from './network-interfaces'
 import { pirania } from './pirania'
 import { whyLibreMesh } from './why-libremesh'
@@ -19,8 +20,9 @@ export const lessons: Lesson[] = [
   whyLibreMesh,
   clientToInternet,
   autoconfiguracao,
-  pirania,
   networkInterfaces,
+  conexoesEFirewall,
+  pirania,
 ]
 
 export const fundamentos: Lesson[] = [

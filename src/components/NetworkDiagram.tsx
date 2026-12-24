@@ -92,7 +92,9 @@ export function useNow(playing: boolean): number {
     if (!playing) return
     last.current = performance.now()
     const tick = (t: number) => {
-      setNow((n) => n + (t - last.current))
+      // o primeiro quadro pode ter horário anterior ao do início; o relógio nunca volta
+      const elapsed = Math.max(0, t - last.current)
+      setNow((n) => n + elapsed)
       last.current = t
       raf.current = requestAnimationFrame(tick)
     }

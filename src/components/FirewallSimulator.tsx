@@ -9,10 +9,11 @@ const TONE_ICON = { ok: '✓', redirect: '↪', block: '✕', next: '↓' }
 export default function FirewallSimulator({ spec, playing }: { spec: FirewallSpec; playing: boolean }) {
   const [source, setSource] = useState<SourceId>(spec.sources[0])
   const [packet, setPacket] = useState<PacketId>(spec.packets[0])
-  const [syntax, setSyntax] = useState<'nft' | 'ufw'>('nft')
+  const mode = spec.mode ?? 'normal'
+  // no exemplo básico os comandos do ufw são reais; no Pirania, só uma comparação
+  const [syntax, setSyntax] = useState<'nft' | 'ufw'>(mode === 'basico' ? 'ufw' : 'nft')
   const [pos, setPos] = useState(0)
 
-  const mode = spec.mode ?? 'normal'
   const rules = rulesFor(mode)
   const { visited, outcomes, verdict } = trace(mode, sources[source], packets[packet])
   const done = pos >= visited.length
@@ -55,10 +56,10 @@ export default function FirewallSimulator({ spec, playing }: { spec: FirewallSpe
       <div className="fw-bar">
         <div className="fw-syntax" role="group" aria-label="Como mostrar as regras">
           <button aria-pressed={syntax === 'nft'} onClick={() => setSyntax('nft')}>
-            Regra real (nftables)
+            {mode === 'basico' ? 'No nftables' : 'Regra real (nftables)'}
           </button>
           <button aria-pressed={syntax === 'ufw'} onClick={() => setSyntax('ufw')}>
-            Parecido no ufw
+            {mode === 'basico' ? 'No ufw' : 'Parecido no ufw'}
           </button>
         </div>
         <button className="btn-ghost" onClick={replay}>

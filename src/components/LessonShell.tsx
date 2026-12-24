@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Lesson } from '../lessons/types'
 import { useProgress, visitStep } from '../progress'
+import ConnectionScene from './ConnectionScene'
 import FirewallSimulator from './FirewallSimulator'
 import NetworkDiagram from './NetworkDiagram'
 import RadioScene from './RadioScene'
@@ -144,6 +145,7 @@ export default function LessonShell({
         <section className="stage">
           {step.firewall && <FirewallSimulator key={step.id} spec={step.firewall} playing={playing} />}
           {step.radio && <RadioScene key={step.id} scene={step.radio} playing={playing} />}
+          {step.connection && <ConnectionScene key={step.id} scene={step.connection} playing={playing} />}
           {step.diagram && <NetworkDiagram key={step.id} diagram={step.diagram} playing={playing} />}
         </section>
       </main>

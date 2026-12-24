@@ -242,7 +242,7 @@ export const autoconfiguracao: Lesson = {
       basic: [
         'Juntando tudo: cada nó se configura sozinho, entra na rede e passa a compartilhar estado com os demais — a lista de nós, seus nomes, a qualidade dos enlaces e as leases.',
         'O resultado é uma rede que “se conhece” por inteiro, sem depender de um servidor central que possa cair ou ser controlado por alguém.',
-        'É essa memória distribuída que alimenta o mapa do lime-app e, como você verá na próxima lição, o portal cativo do Pirania.',
+        'É essa memória distribuída que alimenta o mapa do lime-app e, como você verá na lição do Pirania, o portal cativo.',
       ],
       advanced: [
         {

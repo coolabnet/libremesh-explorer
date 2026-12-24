@@ -1,10 +1,11 @@
-// Modelo simplificado das regras de nftables que o Pirania cria no nó.
+// Regras usadas no simulador: um servidor simples (modo "basico") e o Pirania.
+// As do Pirania são um modelo simplificado das regras de nftables que ele cria no nó.
 // Fonte: packages/pirania/files/usr/bin/captive-portal (libremesh/lime-packages).
 // Ficaram de fora as regras de IPv6 e a de DNS no encaminhamento, que não mudam os casos mostrados.
 
-export type SourceId = 'sem-voucher' | 'com-voucher' | 'irrestrito' | 'outro-no'
-export type PacketId = 'http' | 'https' | 'dns' | 'dhcp' | 'portal' | 'jogo' | 'mensageiro'
-export type FirewallMode = 'normal' | 'tranca'
+export type SourceId = 'sem-voucher' | 'com-voucher' | 'irrestrito' | 'outro-no' | 'da-rede' | 'da-internet'
+export type PacketId = 'http' | 'https' | 'dns' | 'dhcp' | 'portal' | 'jogo' | 'mensageiro' | 'srv-site' | 'srv-ssh' | 'srv-banco' | 'srv-resposta'
+export type FirewallMode = 'basico' | 'normal' | 'tranca'
 
 export interface Source {
   label: string
@@ -15,6 +16,8 @@ export interface Source {
   authorized: boolean
   /** MAC no conjunto pirania-unrestricted-macs */
   unrestricted?: boolean
+  /** IP dentro da rede local (modo básico) */
+  lan?: boolean
 }
 
 export interface Packet {
@@ -26,6 +29,8 @@ export interface Packet {
   local: boolean
   /** destino numa categoria liberada no Tranca Redes */
   category?: boolean
+  /** resposta de uma conexão que o próprio servidor abriu */
+  reply?: boolean
 }
 
 export const sources: Record<SourceId, Source> = {
@@ -33,6 +38,8 @@ export const sources: Record<SourceId, Source> = {
   'com-voucher': { label: 'Visitante com voucher', detail: 'Wi-Fi do nó · MAC autorizado', viaAp: true, authorized: true },
   irrestrito: { label: 'Voucher sem restrição', detail: 'Wi-Fi do nó · MAC irrestrito', viaAp: true, authorized: true, unrestricted: true },
   'outro-no': { label: 'Outro nó da mesh', detail: 'chega por wlan0-mesh', viaAp: false, authorized: false },
+  'da-internet': { label: 'Alguém da internet', detail: 'IP 203.0.113.5', viaAp: false, authorized: false },
+  'da-rede': { label: 'Alguém da rede local', detail: 'IP 10.13.0.50', viaAp: false, authorized: false, lan: true },
 }
 
 export const packets: Record<PacketId, Packet> = {
@@ -43,6 +50,10 @@ export const packets: Record<PacketId, Packet> = {
   portal: { label: 'Página do portal', detail: 'TCP 80 → 10.13.0.1', proto: 'tcp', port: 80, local: true },
   jogo: { label: 'Jogo online', detail: 'UDP 3074 → internet', proto: 'udp', port: 3074, local: false },
   mensageiro: { label: 'WhatsApp', detail: 'TCP 443 → categoria liberada', proto: 'tcp', port: 443, local: false, category: true },
+  'srv-site': { label: 'Abrir o site', detail: 'TCP 443', proto: 'tcp', port: 443, local: true },
+  'srv-ssh': { label: 'Administrar por SSH', detail: 'TCP 22', proto: 'tcp', port: 22, local: true },
+  'srv-banco': { label: 'Banco de dados', detail: 'TCP 3306', proto: 'tcp', port: 3306, local: true },
+  'srv-resposta': { label: 'Resposta esperada', detail: 'conexão já aberta', proto: 'tcp', port: 51514, local: true, reply: true },
 }
 
 export type Tone = 'ok' | 'redirect' | 'block' | 'next'
@@ -55,7 +66,7 @@ export interface Verdict {
 
 export interface Rule {
   id: string
-  stage: 'marca' | 'chegada' | 'saida'
+  stage: 'entrada' | 'marca' | 'chegada' | 'saida'
   /** a pergunta que a regra faz, em português */
   ask: string
   /** o que ela faz quando a resposta é sim */
@@ -72,12 +83,61 @@ export interface Rule {
 }
 
 export const stages: Record<Rule['stage'], { title: string; chain: string }> = {
+  entrada: { title: 'Um pacote quer entrar no servidor', chain: 'inet · input' },
   marca: { title: 'Porta de entrada', chain: 'bridge · prerouting' },
   chegada: { title: 'O pacote chegou', chain: 'inet · pirania_prerouting' },
   saida: { title: 'O pacote vai sair do nó', chain: 'inet · pirania_forward' },
 }
 
 const passes = (text: string): Verdict => ({ tone: 'ok', title: 'Passa', text })
+
+/** um servidor da comunidade: site aberto a todos, SSH só para a rede local */
+const basic: Rule[] = [
+  {
+    id: 'resposta',
+    stage: 'entrada',
+    ask: 'É resposta de uma conexão já aberta?',
+    action: 'aceita',
+    tone: 'ok',
+    nft: 'ct state established,related accept',
+    ufw: '# o ufw já cria esta regra sozinho',
+    match: (_, p) => !!p.reply,
+    verdict: passes('O próprio servidor abriu esta conexão, então a resposta pode entrar. Assim ele acessa a internet sem abrir portas.'),
+  },
+  {
+    id: 'site',
+    stage: 'entrada',
+    ask: 'É para o site (TCP 443)?',
+    action: 'aceita',
+    tone: 'ok',
+    nft: 'tcp dport 443 accept',
+    ufw: 'ufw allow 443/tcp',
+    match: (_, p) => p.port === 443,
+    verdict: passes('O site é público: a regra não pergunta de onde o pacote veio.'),
+  },
+  {
+    id: 'ssh',
+    stage: 'entrada',
+    ask: 'É SSH (TCP 22) vindo da rede local?',
+    action: 'aceita',
+    tone: 'ok',
+    nft: 'ip saddr 10.13.0.0/16 tcp dport 22 accept',
+    ufw: 'ufw allow from 10.13.0.0/16 to any port 22 proto tcp',
+    match: (s, p) => p.port === 22 && !!s.lan,
+    verdict: passes('A porta e a origem combinam com a regra. Só quem está na rede local pode administrar o servidor.'),
+  },
+  {
+    id: 'padrao',
+    stage: 'entrada',
+    ask: 'Nenhuma regra combinou?',
+    action: 'descarta',
+    tone: 'block',
+    nft: 'policy drop',
+    ufw: 'ufw default deny incoming',
+    match: () => true,
+    verdict: { tone: 'block', title: 'Bloqueado', text: 'Vale a regra padrão: o que não foi liberado fica de fora.' },
+  },
+]
 
 const entry: Rule[] = [
   {
@@ -225,10 +285,8 @@ const forwardTranca: Rule[] = [
   rejectHttps,
 ]
 
-export const rulesFor = (mode: FirewallMode): Rule[] => [
-  ...entry,
-  ...(mode === 'tranca' ? forwardTranca : forwardNormal),
-]
+export const rulesFor = (mode: FirewallMode): Rule[] =>
+  mode === 'basico' ? basic : [...entry, ...(mode === 'tranca' ? forwardTranca : forwardNormal)]
 
 export type Outcome = 'miss' | 'hit' | 'skipped'
 

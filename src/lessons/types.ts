@@ -73,6 +73,9 @@ export interface DiagramSpec {
 /** cena de ondas de rádio, desenhada em RadioScene.tsx */
 export type RadioSceneId = 'propagacao' | 'caminho-do-sinal' | 'ponto-de-acesso' | 'faixas' | 'senha'
 
+/** cena sobre conexões e firewall, desenhada em ConnectionScene.tsx */
+export type ConnectionSceneId = 'envelope' | 'portas' | 'conversa' | 'acoes'
+
 /** simulador de regras de firewall; a primeira origem e o primeiro pacote já vêm escolhidos */
 export interface FirewallSpec {
   sources: SourceId[]
@@ -97,9 +100,10 @@ export interface LessonStep {
   basic: string[]
   /** aprofundamento técnico, opcional */
   advanced?: AdvancedBlock[]
-  /** o passo mostra um destes: diagrama, cena de rádio ou simulador de firewall */
+  /** o passo mostra um destes: diagrama, cena de rádio, cena de conexão ou simulador de firewall */
   diagram?: DiagramSpec
   radio?: RadioSceneId
+  connection?: ConnectionSceneId
   firewall?: FirewallSpec
   legend?: LegendItem[]
   /** terminal simulado embutido, opcional */
