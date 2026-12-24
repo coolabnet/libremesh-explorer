@@ -2,6 +2,7 @@
 import type { Device } from './types'
 import { archerC6v3 } from './archer-c6'
 import { archerC7v2, archerC7v5 } from './archer-c7'
+import { ax3000t } from './ax3000t'
 import { wdr3500 } from './wdr3500'
 
 export const devices: Device[] = [
@@ -116,16 +117,13 @@ export const devices: Device[] = [
   {
     id: 'ax3000t',
     name: 'Xiaomi AX3000T',
-    versions: 'RD03 e RD23',
+    versions: 'RD03 e RD23, já com OpenWrt',
     difficulty: 'dificil',
     memory: '128 MB de flash · 256 MB de RAM',
-    summary: 'Potente e com Wi-Fi 6. É preciso liberar o acesso antes de instalar.',
-    notes: [
-      'O jeito de liberar o acesso depende da versão do firmware de fábrica. **Não atualize o aparelho pela página da Xiaomi** antes de saber qual serve.',
-      'A variante **RD03v2** usa outro processador e não é suportada.',
-      'Há um [problema aberto no OpenWrt](https://github.com/openwrt/openwrt/issues/18703) que, em alguns casos, deixa a rede mesh muito lenta neste aparelho. Vamos testar antes de recomendar.',
-    ],
+    summary: 'Potente e com Wi-Fi 6. Por enquanto, a ficha só vai do OpenWrt ao LibreMesh.',
+    notes: [],
     tested: false,
+    guide: ax3000t,
   },
 ]
 

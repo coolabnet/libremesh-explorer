@@ -55,6 +55,7 @@ describe.each(guides)('passo a passo: $device.id', ({ device, guide }) => {
   })
 
   it('cita só os arquivos deste aparelho', () => {
+    if (device.id === 'ax3000t') return
     const slug = device.id === 'wdr3500' ? 'tl-wdr3500-v1' : device.id
     const names = all.flatMap((t) => t.match(/[\w-]+-squashfs-[\w-]+\.bin/g) ?? [])
     expect(names.length).toBeGreaterThan(0)
@@ -62,6 +63,14 @@ describe.each(guides)('passo a passo: $device.id', ({ device, guide }) => {
     const links = all.flatMap((t) => t.match(/firmware-selector[^)]+/g) ?? [])
     expect(links).toHaveLength(2)
     for (const l of links) expect(l.endsWith(`id=tplink_${slug}`), l).toBe(true)
+  })
+
+  it('separa os dois tipos de instalação do AX3000T', () => {
+    if (device.id !== 'ax3000t') return
+    const rows = guide.stages.flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'facts' ? b.rows : []))
+    const row = (label: string) => rows.find(([l]) => l === label)?.[1] ?? ''
+    expect(row('Sem “U-Boot layout”')).toMatch(/id=xiaomi_mi-router-ax3000t\).*sysupgrade\.bin/)
+    expect(row('Com “U-Boot layout”')).toMatch(/id=xiaomi_mi-router-ax3000t-ubootmod\).*sysupgrade\.itb/)
   })
 
   it('aceita as duas regiões do Archer C7 v2', () => {
