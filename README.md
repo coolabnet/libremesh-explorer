@@ -99,8 +99,9 @@ Cada passo (`LessonStep`) tem texto básico, texto de aprofundamento opcional e 
 
 ## Adicionar um roteador ao assistente
 
-1. Crie a ficha em `src/install/`. Se for um TP-Link que aceita o arquivo factory na própria página e se recupera por
-   TFTP, use o molde `tpLinkGuide`, como em `archer-c7.ts`. Senão, escreva as etapas, seguindo o molde como exemplo.
+1. Crie a ficha em `src/install/`. Se for um TP-Link que aceita o arquivo factory na própria página, use o molde
+   `tpLinkGuide`: como em `archer-c7.ts`, se ele se recupera por TFTP, ou em `archer-c6.ts`, se for de outro jeito.
+   Senão, escreva as etapas, seguindo o molde como exemplo.
 2. Ligue-a ao aparelho em `src/install/devices.ts`, no campo `guide`.
 3. Deixe `tested: false` até alguém seguir o passo a passo num aparelho real. Enquanto isso, a ficha mostra um aviso.
 

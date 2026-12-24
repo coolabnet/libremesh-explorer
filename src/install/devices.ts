@@ -1,5 +1,6 @@
 // Aparelhos do assistente. Para publicar um passo a passo novo, crie a ficha e ligue-a em `guide`.
 import type { Device } from './types'
+import { archerC6v3 } from './archer-c6'
 import { archerC7v2, archerC7v5 } from './archer-c7'
 import { wdr3500 } from './wdr3500'
 
@@ -40,16 +41,13 @@ export const devices: Device[] = [
   {
     id: 'archer-c6-v3',
     name: 'TP-Link Archer C6',
-    versions: 'v3',
+    versions: 'v3 (3.0 BR e 3.20)',
     difficulty: 'facil',
     memory: '16 MB de flash · 128 MB de RAM',
-    summary: 'Boa memória, Wi-Fi nas duas faixas e portas gigabit.',
-    notes: [
-      'O arquivo factory entra pela página da TP-Link, como no Archer C7.',
-      'A recuperação é diferente da dos outros TP-Link desta lista, e ainda vamos descrevê-la.',
-      'As versões do C6 são aparelhos diferentes por dentro. Confira a etiqueta.',
-    ],
+    summary: 'Boa memória, Wi-Fi nas duas faixas e portas gigabit. As outras versões do C6 não servem.',
+    notes: [],
     tested: false,
+    guide: archerC6v3,
   },
   {
     id: 'archer-c50',

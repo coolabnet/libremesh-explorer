@@ -1,7 +1,21 @@
 // Molde do passo a passo para roteadores TP-Link que aceitam o arquivo factory na página de fábrica
-// e se recuperam por TFTP. Fontes: libremesh.org/getting-started e a wiki da Coolab; as de cada
-// aparelho estão no arquivo da ficha.
-import type { Guide, Rich, SimulatorFiles, Trouble } from './types'
+// e se recuperam por TFTP; quem se recupera de outro jeito descreve isso na ficha, em `recovery.blocks`.
+// Fontes: libremesh.org/getting-started e a wiki da Coolab; as de cada aparelho estão no arquivo da ficha.
+import type { Block, Guide, Rich, SimulatorFiles, Trouble } from './types'
+
+/** arquivo buscado por TFTP ao ligar com o botão apertado */
+interface TftpRecovery {
+  file: string
+  address: Rich
+  button: Rich
+}
+
+/** outro modo de recuperação, descrito na própria ficha */
+interface OtherRecovery {
+  blocks: Block[]
+  /** o que fazer quando a página da TP-Link insiste em recusar o arquivo */
+  ifRefused: Rich
+}
 
 export interface TpLinkSpec {
   /** como aparece na etiqueta */
@@ -9,6 +23,8 @@ export interface TpLinkSpec {
   version: string
   /** a linha "Versão" da etapa 1 */
   versionHint: Rich
+  /** a versão na conferência da etapa 1; padrão: o número de `version` */
+  versionCheck?: Rich
   modelHint?: Rich
   memory: string
   /** modelos parecidos, que usam outros arquivos */
@@ -27,13 +43,36 @@ export interface TpLinkSpec {
   ports: { lan: Rich; wan: Rich }
   menu: Rich
   login: Rich
-  recovery: { file: string; address: Rich; button: Rich }
+  recovery: TftpRecovery | OtherRecovery
   /** o que mais pode explicar a recusa do arquivo */
   refusal: Rich
   /** arquivo de outro modelo, para o treino */
   other: { name: string; file: string }
   troubles?: Trouble[]
 }
+
+const tftpBlocks = (r: TftpRecovery): Block[] => [
+  {
+    kind: 'text',
+    text: 'Este roteador tem um modo de recuperação: ao ligar com o botão Reset apertado, ele busca um arquivo no computador por **TFTP**, um jeito simples de transferir arquivos pela rede.',
+  },
+  {
+    kind: 'steps',
+    items: [
+      'No computador, instale um servidor TFTP: `tftpd-hpa` ou `atftpd` no Linux, Tftpd64 no Windows. Se o firewall do computador perguntar, permita o acesso.',
+      `Faça uma cópia do arquivo **factory** do OpenWrt com o nome \`${r.file}\` e coloque-a na pasta do servidor.`,
+      `Dê ao computador o IP fixo ${r.address}, com máscara \`255.255.255.0\`.`,
+      'Com o roteador **desligado**, ligue o cabo numa porta LAN.',
+      `Aperte e segure ${r.button}, ligue o roteador e continue segurando por uns 15 segundos.`,
+      'Solte. O arquivo deve ser transferido logo depois. Espere alguns minutos, sem desligar.',
+      'Volte o computador para IP automático e abra `http://192.168.1.1`.',
+    ],
+  },
+  {
+    kind: 'text',
+    text: 'Não funcionou na primeira? É comum errar o tempo do botão. Tente mais algumas vezes, olhando no servidor TFTP se o roteador pediu o arquivo e com que nome.',
+  },
+]
 
 export function tpLinkGuide(d: TpLinkSpec): Guide {
   const name = `${d.model} ${d.version}`
@@ -77,7 +116,7 @@ export function tpLinkGuide(d: TpLinkSpec): Guide {
           },
         ],
         checks: [
-          { id: 'modelo', text: `A etiqueta diz **${d.model}**, versão ${d.version.slice(1)}.` },
+          { id: 'modelo', text: `A etiqueta diz **${d.model}**, versão ${d.versionCheck ?? d.version.slice(1)}.` },
           { id: 'permissao', text: 'O roteador é meu, ou tenho autorização de quem é responsável por ele.' },
           { id: 'risco', text: 'Entendi o risco, e ninguém depende deste roteador agora.' },
         ],
@@ -310,7 +349,10 @@ export function tpLinkGuide(d: TpLinkSpec): Guide {
           },
           {
             kind: 'text',
-            text: 'Se ainda assim recusar, use a gravação por TFTP, descrita em “O roteador não liga mais direito”: ela não passa pela página da TP-Link.',
+            text:
+              'blocks' in d.recovery
+                ? d.recovery.ifRefused
+                : 'Se ainda assim recusar, use a gravação por TFTP, descrita em “O roteador não liga mais direito”: ela não passa pela página da TP-Link.',
           },
           {
             kind: 'text',
@@ -352,28 +394,7 @@ export function tpLinkGuide(d: TpLinkSpec): Guide {
       {
         id: 'nao-liga',
         symptom: 'O roteador não liga mais direito',
-        blocks: [
-          {
-            kind: 'text',
-            text: 'Este roteador tem um modo de recuperação: ao ligar com o botão Reset apertado, ele busca um arquivo no computador por **TFTP**, um jeito simples de transferir arquivos pela rede.',
-          },
-          {
-            kind: 'steps',
-            items: [
-              'No computador, instale um servidor TFTP: `tftpd-hpa` ou `atftpd` no Linux, Tftpd64 no Windows. Se o firewall do computador perguntar, permita o acesso.',
-              `Faça uma cópia do arquivo **factory** do OpenWrt com o nome \`${d.recovery.file}\` e coloque-a na pasta do servidor.`,
-              `Dê ao computador o IP fixo ${d.recovery.address}, com máscara \`255.255.255.0\`.`,
-              'Com o roteador **desligado**, ligue o cabo numa porta LAN.',
-              `Aperte e segure ${d.recovery.button}, ligue o roteador e continue segurando por uns 15 segundos.`,
-              'Solte. O arquivo deve ser transferido logo depois. Espere alguns minutos, sem desligar.',
-              'Volte o computador para IP automático e abra `http://192.168.1.1`.',
-            ],
-          },
-          {
-            kind: 'text',
-            text: 'Não funcionou na primeira? É comum errar o tempo do botão. Tente mais algumas vezes, olhando no servidor TFTP se o roteador pediu o arquivo e com que nome.',
-          },
-        ],
+        blocks: 'blocks' in d.recovery ? d.recovery.blocks : tftpBlocks(d.recovery),
       },
       {
         id: 'voltar',
