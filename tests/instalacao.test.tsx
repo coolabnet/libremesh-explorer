@@ -1,7 +1,8 @@
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { devices } from '../src/install/devices'
+import { devices, LEVELS } from '../src/install/devices'
 import { checkKey, isGuideDone, lastOpenStage } from '../src/install/progress'
+import { searchDevices } from '../src/install/search'
 import type { Block } from '../src/install/types'
 import { tracks } from '../src/courses'
 
@@ -108,6 +109,30 @@ describe.each(guides)('passo a passo: $device.id', ({ device, guide }) => {
     expect(screen).toContain(guide.stages[0].goal)
     expect(screen).not.toContain(guide.stages[3].goal)
   })
+})
+
+it.each([
+  ['', devices.length],
+  ['Archer C7', 2],
+  ['archer c7 Ver: 5.20', 1],
+  ['TP-Link Archer C7 v2.0', 1],
+  ['c7 v4', 0],
+  ['Archer C6 v3.20', 1],
+  ['archer c6 v4', 0],
+  ['Archer C6U', 0],
+  ['Archer C50 v5', 0],
+  ['RD23', 1],
+  ['rd03v2', 0],
+  ['tl-wdr3500', 1],
+])('a busca por "%s" acha %i', (query, count) => {
+  expect(searchDevices(devices, query)).toHaveLength(count)
+})
+
+it('explica os três níveis e o motivo de cada aparelho', () => {
+  const html = renderToString(<InstallHome />)
+  for (const l of LEVELS) expect(html).toContain(l.what)
+  for (const d of devices) expect(html).toContain(d.why)
+  expect(new Set(devices.map((d) => d.difficulty)).size).toBe(LEVELS.length)
 })
 
 it('a página inicial destaca a instalação e os modelos com passo a passo', () => {

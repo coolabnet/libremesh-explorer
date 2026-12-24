@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
-import { DIFFICULTY, devices } from '../install/devices'
+import { useEffect, useRef, useState } from 'react'
+import { DIFFICULTY, LEVELS, devices } from '../install/devices'
 import { checkKey, isGuideDone, isStageDone, lastOpenStage } from '../install/progress'
+import { searchDevices } from '../install/search'
 import type { Block, Device, Guide, Stage } from '../install/types'
 import { restartInstall, toggleCheck, useProgress } from '../progress'
 import FlashSimulator from './FlashSimulator'
@@ -10,6 +11,10 @@ import RichText from './RichText'
 /** Escolha do aparelho. */
 export function InstallHome() {
   const { install } = useProgress()
+  const [query, setQuery] = useState('')
+  const found = searchDevices(devices, query)
+  const ready = found.filter((d) => d.guide)
+  const soon = found.filter((d) => !d.guide)
   return (
     <div className="study study-wide">
       <header className="study-header">
@@ -26,22 +31,46 @@ export function InstallHome() {
         <p className="study-intro">
           Olhe a <strong>etiqueta embaixo do roteador</strong>: o modelo e a versão precisam ser os da ficha.
         </p>
-        <h2>Com passo a passo</h2>
-        <div className="lessons">
-          {devices
-            .filter((d) => d.guide)
-            .map((d) => (
-              <DeviceCard key={d.id} device={d} marked={install[d.id] ?? []} />
-            ))}
+        <div className="glossary-search">
+          <input
+            type="search"
+            aria-label="Buscar pelo modelo da etiqueta"
+            placeholder="Digite o modelo da etiqueta: Archer C7, RD23…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <p className="sr-only" role="status">
+            {query.trim() && (found.length === 1 ? '1 aparelho encontrado' : `${found.length} aparelhos encontrados`)}
+          </p>
         </div>
-        <h2 className="install-group">Em preparo</h2>
-        <div className="lessons">
-          {devices
-            .filter((d) => !d.guide)
-            .map((d) => (
-              <DeviceCard key={d.id} device={d} marked={[]} />
-            ))}
-        </div>
+        {found.length === 0 && (
+          <p className="feedback feedback-bad">
+            <strong>Este modelo ou esta versão não está na nossa lista.</strong> Não use a ficha de um parecido: veja
+            abaixo como procurar o seu.
+          </p>
+        )}
+        {found.length > 0 && <CompareTable list={found} />}
+        <Levels />
+        {ready.length > 0 && (
+          <>
+            <h2 className="install-group">Com passo a passo</h2>
+            <div className="lessons">
+              {ready.map((d) => (
+                <DeviceCard key={d.id} device={d} marked={install[d.id] ?? []} />
+              ))}
+            </div>
+          </>
+        )}
+        {soon.length > 0 && (
+          <>
+            <h2 className="install-group">Em preparo</h2>
+            <div className="lessons">
+              {soon.map((d) => (
+                <DeviceCard key={d.id} device={d} marked={[]} />
+              ))}
+            </div>
+          </>
+        )}
         <section className="challenge install-other">
           <h2>Meu roteador é outro</h2>
           <p>
@@ -63,12 +92,93 @@ export function InstallHome() {
   )
 }
 
+function Levels() {
+  return (
+    <section>
+      <h2 className="install-group">O que é uma instalação fácil, média ou difícil?</h2>
+      <p className="study-intro">
+        O nível mostra o que é preciso para <strong>tirar o firmware de fábrica</strong>. Ele não diz se o aparelho é
+        bom, e em todos os níveis há algum risco.
+      </p>
+      <ul className="levels">
+        {LEVELS.map((l) => (
+          <li key={l.id}>
+            <h3>
+              <span className={`level level-${l.id}`}>{DIFFICULTY[l.id]}</span>
+            </h3>
+            <p>{l.what}</p>
+            <p>
+              <strong>Você precisa de:</strong> {l.need}
+            </p>
+            <p className="levels-devices">
+              {devices
+                .filter((d) => d.difficulty === l.id)
+                .map((d) => d.name)
+                .filter((name, i, all) => all.indexOf(name) === i)
+                .join(', ')}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+const status = (d: Device) => (!d.guide ? 'Em preparo' : d.tested ? 'Testado' : 'Em teste')
+
+function CompareTable({ list }: { list: Device[] }) {
+  return (
+    <>
+      <h2 id="comparar">Comparar aparelhos</h2>
+      <div className="compare" role="region" aria-labelledby="comparar" tabIndex={0}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Aparelho</th>
+              <th scope="col">Passo a passo</th>
+              <th scope="col">Bom para</th>
+              <th scope="col">Wi-Fi</th>
+              <th scope="col">Memória</th>
+              <th scope="col">Instalação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((d) => (
+              <tr key={d.id}>
+                <th scope="row">
+                  {d.guide ? <a href={`#/instalar/${d.id}`}>{d.name}</a> : d.name}
+                  <small>{d.versions}</small>
+                </th>
+                <td>
+                  <span className={d.guide ? 'compare-status ready' : 'compare-status'}>{status(d)}</span>
+                </td>
+                <td>{d.bestFor}</td>
+                <td>{d.wifi}</td>
+                <td>{d.memory}</td>
+                <td>
+                  <span className={`level level-${d.difficulty}`}>{DIFFICULTY[d.difficulty]}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="compare-note">
+        <strong>Em teste:</strong> o passo a passo está pronto, mas ninguém o seguiu ainda num aparelho real. Para o
+        LibreMesh, o recomendado é ter 16 MB de flash e 128 MB de RAM, ou mais.
+      </p>
+    </>
+  )
+}
+
 function DeviceCard({ device, marked }: { device: Device; marked: string[] }) {
   const { guide } = device
   const body = (
     <>
       <div className="card-top">
-        <span className="card-badge">Instalação: {DIFFICULTY[device.difficulty].toLowerCase()}</span>
+        <span className={`level level-${device.difficulty}`}>
+          Instalação {DIFFICULTY[device.difficulty].toLowerCase()}
+        </span>
       </div>
       <h3>{device.name}</h3>
       <p className="card-subtitle">Versões: {device.versions}</p>
@@ -76,6 +186,9 @@ function DeviceCard({ device, marked }: { device: Device; marked: string[] }) {
         {device.summary}
         <br />
         <small>{device.memory}</small>
+      </p>
+      <p className="card-why">
+        <strong>Por que {DIFFICULTY[device.difficulty].toLowerCase()}?</strong> {device.why}
       </p>
     </>
   )
