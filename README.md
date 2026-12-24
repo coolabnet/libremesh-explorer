@@ -51,6 +51,8 @@ src/
   progress.ts                # progresso salvo no navegador
   diagram-layout.ts          # layout vertical dos diagramas em telas estreitas
   firewall.ts                # regras usadas no simulador de firewall
+  glossary.ts                # termos e definições do glossário
+  glossary-match.ts          # marca os termos do glossário no texto das lições
   challenges/                # desafios e questões de prova de cada lição
   lessons/
     types.ts                 # tipos de lições, passos e diagramas
@@ -62,6 +64,7 @@ src/
     ConnectionScene.tsx      # cenas de portas, conexões e ações do firewall
     RadioScene.tsx           # cenas de ondas de rádio da lição de Wi-Fi
     LessonShell.tsx          # página da lição (stepper + narrativa)
+    LessonParagraph.tsx      # parágrafo com termos que abrem a definição
     Home.tsx                 # página inicial (trilhas e progresso)
     FirewallSimulator.tsx    # simulador regra por regra (firewall e Pirania)
     Challenges.tsx           # desafios da lição
@@ -82,6 +85,9 @@ desafio de terminal, inclua uma resposta certa em `tests/conteudo.test.ts`.
 
 Nos quizzes, a **primeira opção é a correta** (a ordem é embaralhada na tela). Não renomeie o `id` de um
 desafio já publicado: o progresso salvo depende dele.
+
+Os termos de `src/glossary.ts` são marcados sozinhos no texto das lições. Use `match` para listar as formas
+(plural, sigla) e `notIn` para as lições em que a palavra tem outro sentido.
 
 Cada passo (`LessonStep`) tem texto básico, texto de aprofundamento opcional e um `DiagramSpec`
 (nós, enlaces, nuvens e pacotes animados) — veja os tipos em `src/lessons/types.ts`.

@@ -423,6 +423,36 @@ h3 {
   margin-bottom: 0;
 }
 
+.term-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted var(--accent-strong);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+
+.term-link:hover,
+.term-link[aria-expanded='true'] {
+  color: var(--accent-strong);
+  text-decoration-style: solid;
+}
+
+.term-note {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 15px;
+}
+
 .legend {
   list-style: none;
   margin: 20px 0 0;
