@@ -1,0 +1,84 @@
+import { renderToString } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+import { devices } from '../src/install/devices'
+import { checkKey, isGuideDone, lastOpenStage } from '../src/install/progress'
+import type { Block } from '../src/install/types'
+import { tracks } from '../src/courses'
+
+// progress.ts escuta o navegador ao carregar
+vi.stubGlobal('window', { addEventListener: () => {} })
+const { InstallGuide, InstallHome } = await import('../src/components/Install')
+
+const guides = devices.flatMap((d) => (d.guide ? [{ device: d, guide: d.guide }] : []))
+const texts = (b: Block): string[] => {
+  switch (b.kind) {
+    case 'text':
+    case 'warn':
+      return [b.text]
+    case 'steps':
+    case 'list':
+      return b.items
+    case 'facts':
+      return b.rows.flat()
+    case 'code':
+      return b.lines
+    case 'simulator':
+      return []
+  }
+}
+
+describe.each(guides)('passo a passo: $device.name', ({ device, guide }) => {
+  const all = [...guide.stages, ...guide.troubles].flatMap((s) => s.blocks.flatMap(texts))
+  const keys = guide.stages.flatMap((s) => s.checks.map((c) => checkKey(s, c.id)))
+
+  it('não repete ids', () => {
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(new Set(guide.stages.map((s) => s.id)).size).toBe(guide.stages.length)
+  })
+
+  it('exige conferir algo em toda etapa', () => {
+    for (const s of guide.stages) expect(s.checks.length, s.id).toBeGreaterThan(0)
+  })
+
+  it('só abre a etapa seguinte com todos os itens marcados', () => {
+    expect(lastOpenStage(guide, [])).toBe(0)
+    let marked: string[] = []
+    guide.stages.forEach((s, i) => {
+      for (const c of s.checks) {
+        expect(lastOpenStage(guide, marked)).toBe(i)
+        marked = [...marked, checkKey(s, c.id)]
+      }
+    })
+    expect(isGuideDone(guide, marked)).toBe(true)
+    // desmarcar a primeira conferência fecha tudo o que vem depois
+    expect(lastOpenStage(guide, marked.slice(1))).toBe(0)
+  })
+
+  it('só aponta para lições que existem', () => {
+    const lessons = tracks.flatMap((t) => t.lessons.map((l) => l.id))
+    const cited = all.flatMap((t) => [...t.matchAll(/\(#\/licao\/([^)/]+)/g)].map((m) => m[1]))
+    for (const id of cited) expect(lessons).toContain(id)
+  })
+
+  it('desenha todas as telas, sem marcação sobrando', () => {
+    const pages = [undefined, '1', '99', 'abc', 'ajuda']
+    for (const page of pages) {
+      const html = renderToString(<InstallGuide device={device} guide={guide} page={page} />)
+      expect(html).toContain(device.name)
+      expect(html).not.toMatch(/\*\*|`|\]\(|undefined|NaN/)
+    }
+  })
+
+  it('não deixa abrir pelo endereço uma etapa fechada', () => {
+    const html = renderToString(<InstallGuide device={device} guide={guide} page="4" />)
+    const screen = html.slice(0, html.indexOf('print-only'))
+    expect(screen).toContain(guide.stages[0].goal)
+    expect(screen).not.toContain(guide.stages[3].goal)
+  })
+})
+
+it('a lista de aparelhos avisa quais ainda não têm passo a passo', () => {
+  const html = renderToString(<InstallHome />)
+  for (const d of devices) expect(html).toContain(d.name)
+  expect(html.match(/Em preparo/g)).toHaveLength(devices.length - guides.length)
+})

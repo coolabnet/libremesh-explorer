@@ -149,6 +149,31 @@ export const glossary: GlossaryGroup[] = [
           'O sistema operacional embutido dentro do roteador. Ele decide tudo o que o aparelho pode fazer.',
       },
       {
+        term: 'Factory (imagem)',
+        match: [],
+        definition: 'O arquivo usado para trocar o firmware de fábrica do roteador pelo OpenWrt, na primeira vez.',
+      },
+      {
+        term: 'Sysupgrade',
+        match: [],
+        definition: 'O arquivo (e o comando) usado para trocar o firmware de um roteador que já tem OpenWrt.',
+      },
+      {
+        term: 'Memória flash',
+        match: [],
+        definition: 'Onde o firmware fica gravado, mesmo com o roteador desligado. Também se diz “flashear” para gravar um firmware.',
+      },
+      {
+        term: 'SHA256',
+        match: [],
+        definition: 'Uma “impressão digital” do arquivo. Se a do seu download é igual à publicada, ele chegou inteiro.',
+      },
+      {
+        term: 'TFTP',
+        match: [],
+        definition: 'Um jeito muito simples de transferir arquivos pela rede. Alguns roteadores o usam para se recuperar.',
+      },
+      {
         term: 'Software livre',
         definition:
           'Software cujo código é aberto: qualquer pessoa pode ver, modificar e distribuir.',

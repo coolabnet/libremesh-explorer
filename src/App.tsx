@@ -4,9 +4,12 @@ import Challenges from './components/Challenges'
 import Exam from './components/Exam'
 import Glossary from './components/Glossary'
 import Home from './components/Home'
+import { InstallGuide, InstallHome } from './components/Install'
 import LessonShell from './components/LessonShell'
 import Terminal from './components/Terminal'
 import { getTrack, trackOfLesson, tracks, type Track } from './courses'
+import { getDevice } from './install/devices'
+import type { Device } from './install/types'
 import { getLesson } from './lessons/registry'
 import type { Lesson } from './lessons/types'
 
@@ -18,6 +21,7 @@ type View =
   | { name: 'certificate'; track: Track }
   | { name: 'glossary' }
   | { name: 'terminal' }
+  | { name: 'install'; device?: Device; page?: string }
 
 function parseHash(): View {
   const [page, id = '', extra] = window.location.hash.replace(/^#\/?/, '').split('/')
@@ -26,6 +30,7 @@ function parseHash(): View {
 
   if (page === 'glossario') return { name: 'glossary' }
   if (page === 'terminal') return { name: 'terminal' }
+  if (page === 'instalar') return { name: 'install', device: getDevice(id), page: extra }
   if (page === 'licao' && lesson) {
     if (extra === 'desafios') return { name: 'challenges', lesson }
     return { name: 'lesson', lesson, step: extra ? Number(extra) - 1 : undefined }
@@ -51,6 +56,8 @@ function titleOf(view: View): string {
       return `Glossário · ${SITE}`
     case 'terminal':
       return `Terminal · ${SITE}`
+    case 'install':
+      return `${view.device ? `Instalar: ${view.device.name}` : 'Instalar no meu roteador'} · ${SITE}`
     default:
       return `${SITE} · Entenda como funciona uma rede mesh comunitária`
   }
@@ -100,6 +107,12 @@ export default function App() {
       return <Glossary onBack={() => go('#/')} />
     case 'terminal':
       return <Terminal onBack={() => go('#/')} />
+    case 'install':
+      return view.device?.guide ? (
+        <InstallGuide key={view.device.id} device={view.device} guide={view.device.guide} page={view.page} />
+      ) : (
+        <InstallHome />
+      )
     default:
       return <Home track={view.track} />
   }
